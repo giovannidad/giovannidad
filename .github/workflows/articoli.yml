@@ -1,0 +1,32 @@
+name: Ultimi articoli
+
+on:
+  schedule:
+    - cron: "23 9 * * *" # ogni giorno, ora UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/aggiorna_articoli.py
+      - .github/workflows/articoli.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: articoli
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/aggiorna_articoli.py
+      - name: Salva se ci sono novità
+        run: |
+          git diff --quiet README.md && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Aggiorna gli ultimi articoli" README.md
+          git push

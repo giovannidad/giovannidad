@@ -8,7 +8,7 @@ Lavoro nell'ICT da oltre quindici anni, tra sviluppo software, gestione di proge
 
 - [Dash4Muni](https://github.com/giovannidad/Dash4Muni): una pagina unica per i sistemi informativi di un Comune, con lo stato dei servizi e un avviso via email quando uno smette di rispondere. Non usa database e si installa copiando i file su un server web. C'è una [demo online](https://giovannidad.github.io/Dash4Muni/).
 - [Corsi](https://github.com/giovannidad/Corsi): materiali di formazione su AI Act, GDPR e protocollo informatico, pensati per chi lavora in un Comune. C'è anche un corso di scacchi, per le riunioni lunghe.
-- [Substack](https://giovannidad.substack.com/): articoli per imprenditori non tecnici, per esempio su quanto costa mantenere un software dopo averlo comprato. Non vendo nulla, quindi puoi leggere tranquillo.
+- [Dadd's Notes](https://giovannidad.substack.com/), su Substack: storie di startup, paper di informatica spiegati e costi reali del software. Non vendo nulla, quindi puoi leggere tranquillo.
 
 ## Se sviluppi
 
@@ -24,6 +24,16 @@ Lavoro nell'ICT da oltre quindici anni, tra sviluppo software, gestione di proge
 - Creazione dei personaggi per [La Leggenda dei Cinque Anelli](https://github.com/giovannidad/L5r-character-manager), [Cosmere](https://github.com/giovannidad/cosmere-pg-generator) e [The Strange](https://github.com/giovannidad/TheStrange-Character-Creator).
 
 I progetti sui giochi sono amatoriali e non ufficiali.
+
+## Ultimi articoli
+
+<!-- ARTICOLI:INIZIO -->
+- [Sette mesi, 48 clienti, zero stipendio: perché Liddi ha spento le luci](https://giovannidad.substack.com/p/sette-mesi-48-clienti-zero-stipendio), 30 dicembre 2026
+- [Agenti IA e sicurezza: skill da controllare, siti da rifare, sandbox in millisecondi](https://giovannidad.substack.com/p/agenti-ia-e-sicurezza-skill-da-controllare), 28 dicembre 2026
+- [Osservazione indiretta, nuovi algoritmi crittografici, stabilizzazione della previsione, corruzione negli appalti e ottimizzazione energetica](https://giovannidad.substack.com/p/osservazione-indiretta-nuovi-algoritmi), 23 dicembre 2026
+- [Due startup, diciotto mesi di pivot e un'uscita decisa troppo tardi (Zenvet e Micury)](https://giovannidad.substack.com/p/due-startup-diciotto-mesi-di-pivot), 21 dicembre 2026
+- [Sito web fatto con l'intelligenza artificiale: quanto costa davvero](https://giovannidad.substack.com/p/sito-web-intelligenza-artificiale-costi-manutenzione), 18 dicembre 2026
+<!-- ARTICOLI:FINE -->
 
 ## Dammi una mano, o un'idea
 
