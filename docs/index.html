@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Il dungeon di Giovanni</title>
+<meta name="claude:search" content="Un piccolo gioco di esplorazione in italiano, disegnato a penna su un foglio a quadretti. Quattro domande stabiliscono il profilo di chi gioca e i progetti da visitare per primi, poi si muove un eroe tra le stanze e si tira un dado per risolvere gli incontri. Il bottino sono progetti software open source, corsi e articoli con i relativi link. È un portfolio giocabile, un dungeon crawler nel browser.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Un dungeon a quadretti in cui il bottino sono i progetti di Giovanni D'Addabbo.">
+<style>
+/* Quaderno a quadretti su un banco giallo: penna blu, correzioni in rosso. Un solo tema. */
+@font-face{font-family:"Patrick Hand";src:url(fonts/patrick-hand.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--desk:#ffc92e;--paper:#fff;--grid:#cfe1f7;--ink:#17338f;--red:#cf1f2b;--soft:#eaf2fd;--gold:#ffc92e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:19px/1.35 "Patrick Hand","Comic Sans MS",system-ui,sans-serif;overflow-x:clip;color-scheme:light}
+h1,h2,h3,p,ul{margin:0}h1{font-size:clamp(32px,6vw,46px);line-height:1.05;font-weight:400}h2{font-size:28px;line-height:1.1;font-weight:400}
+a{color:var(--ink)}
+button,.btn{font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:12px 9px 13px 8px;min-height:46px;padding:6px 14px;cursor:pointer;text-align:left;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button:hover,.btn:hover{background:var(--soft)}.primary{background:var(--ink)!important;color:#fff!important}.primary:hover{background:#0f246b!important}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1180px;margin:auto;padding:18px 16px 12px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+header h1{flex:1 1 280px}header nav{display:flex;flex-wrap:wrap;gap:8px}
+main{max-width:1180px;margin:auto;padding:0 16px 32px}
+.quaderno{background:var(--paper);border-radius:6px;box-shadow:0 10px 0 #d99f00;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.foglio{border-right:2px solid #f0a5aa;position:relative}
+#mappa{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer;border-radius:6px 0 0 6px}
+#lato{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+#stato{display:flex;flex-wrap:wrap;gap:4px 18px;border-bottom:2px solid var(--grid);padding-bottom:8px}
+#stato svg{width:20px;height:20px;vertical-align:-3px}
+#scena{display:flex;flex-direction:column;gap:12px;min-height:270px;outline:none}
+.testa{display:flex;gap:14px;align-items:center}.testa svg{width:96px;height:96px;flex:none}
+.azioni{display:flex;flex-direction:column;gap:8px}.azioni small{font-size:16px}
+.fila{display:flex;flex-wrap:wrap;gap:8px}
+.dado{display:flex;align-items:center;gap:12px;min-height:58px}.dado svg{width:56px;height:56px;flex:none}
+.gira svg{animation:gira .16s linear infinite}@keyframes gira{50%{transform:rotate(14deg) translateY(-5px)}}
+.rosso{color:var(--red);font-weight:400}.rotta{list-style:none;padding:0;display:grid;gap:6px}.rotta li{display:flex;gap:10px;align-items:center}.rotta svg{width:36px;height:36px;flex:none}
+@media(max-width:800px){.quaderno{grid-template-columns:minmax(0,1fr)}.foglio{border-right:0;border-bottom:2px solid #f0a5aa}#mappa{border-radius:6px 6px 0 0}#lato{padding:14px 14px 18px}main{padding-inline:8px}header{padding:12px 12px 8px}header h1{font-size:30px}}
+</style>
+<header>
+  <h1>Il dungeon di Giovanni</h1>
+  <nav><a class="btn" href="#progetti">Salta il dungeon</a><button id="ricomincia" type="button">Ricomincia</button></nav>
+</header>
+<main>
+  <section class="quaderno" aria-label="Gioco">
+    <div class="foglio"><svg id="mappa" viewBox="0 0 600 560" role="application" tabindex="0" aria-label="Mappa del dungeon. Usa le frecce per muoverti, oppure tocca una casella."></svg></div>
+    <div id="lato"><div id="stato"></div><div id="scena" tabindex="-1" aria-live="polite"></div></div>
+  </section>
+</main>
+
+<style>
+#progetti{background:var(--ink);color:#fff;padding:36px max(16px,calc((100vw - 1148px)/2)) 44px}
+#progetti a{color:#fff}#progetti h2{margin-bottom:6px}#progetti>p{max-width:62ch}
+#elenco{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 32px;list-style:none;padding:0;margin-top:18px}
+#elenco li{display:flex;gap:12px;padding:12px 0;border-top:1px solid #6f85cc}
+#elenco svg{width:46px;height:46px;flex:none;background:#fff;border-radius:8px}
+#elenco b{font-weight:400;font-size:21px}#elenco p{font-size:17px}
+footer{padding:20px max(16px,calc((100vw - 1148px)/2)) 32px;font-size:17px}
+</style>
+<section id="progetti">
+  <h2>Tutto il bottino, senza combattere</h2>
+  <p>Giovanni D'Addabbo si occupa di sistemi informativi e protezione dei dati nella pubblica amministrazione. Nel tempo libero scrive app Android e strumenti per giochi di ruolo.</p>
+  <ul id="elenco"></ul>
+</section>
+<footer>
+  <p><a href="https://github.com/giovannidad">github.com/giovannidad</a>, <a href="https://www.giovannidaddabbo.com">giovannidaddabbo.com</a>. I progetti sui giochi sono amatoriali e non ufficiali. Il gioco salva la partita solo in questo browser. Carattere: Patrick Hand, licenza SIL OFL 1.1.</p>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), GH='https://github.com/giovannidad/', C=40;
+const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- Mappa ---------- */
+// # roccia, + porta, ? porta segreta, lettere = stanze
+const M=[
+'###############',
+'#LLLL#DDDDD#XX#',
+'#LLLL#DDDDD#XX#',
+'#LLLL#DDDDD#XX#',
+'##+####+####?##',
+'#OOOO##C##TTTT#',
+'#OOOO##C##TTTT#',
+'#OOOO+CCC+TTTT#',
+'#OOOO##C##TTTT#',
+'#######+#######',
+'#GGGGG#IIIIIII#',
+'#GGGGG+IIIIIII#',
+'#GGGGG#IIIIIII#',
+'###############'];
+const STANZE={ // nome e posizione dell'etichetta (in caselle)
+ L:['Biblioteca',3,.55],D:['Tana del drago',8.5,.55],X:['Segreta',13,.55],
+ O:['Officina',3,9.6],T:['Taverna',12,9.6],G:['Sala del Consiglio',3.5,13.6],I:['Ingresso',10.5,13.6]};
+const at=(x,y)=>(M[y]||'')[x]||'#';
+
+/* ---------- Disegni, 40x40 ---------- */
+const occhi=(x,y,d=7)=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#fff"/><circle cx="${x+d}" cy="${y}" r="2.6" fill="#fff"/><circle cx="${x+.6}" cy="${y+.4}" r="1" fill="#17338f"/><circle cx="${x+d+.6}" cy="${y+.4}" r="1" fill="#17338f"/>`;
+const corpo=c=>`<path d="M11 37c0-10 3-15 9-15s9 5 9 15z" fill="${c}"/><circle cx="20" cy="15" r="7.5" fill="#ffe3cb"/><path d="M17 15v1M23 15v1M17.5 19q2.500 1.800 5 0" fill="none"/>`;
+const D={
+ dirigente:corpo('#8fb2f0')+'<path d="M20 23l-2 3 2 8 2-8z" fill="#cf1f2b"/><path d="M12.500 13q1-7 8-7t7 7q-4-3-7-3t-8 3z" fill="#8a94a8"/><path d="M28 29h8v7h-8zM30.500 29v-2h3v2" fill="#c98a4b"/>',
+ sviluppatore:corpo('#4b4f63')+'<path d="M12 13q0-8 8-8t8 8l-3-2-2 1-3-2-3 2-2-1z" fill="#7a4a2a"/><path d="M14.500 13.500h4.500v3h-4.500zM21 13.500h4.500v3H21z" fill="#dff0ff"/><path d="M12 29h16l2 7H10z" fill="#cfd6e4"/>',
+ giocatore:corpo('#a06bd0')+'<path d="M10 11h20L22 1q-2 4-7 10z" fill="#a06bd0"/><path d="M9 11.500h22" /><path d="M33 12v25" stroke-width="2.400"/><path d="M33 6l4 4-4 4-4-4z" fill="#ffc92e"/>',
+ custode:corpo('#3f9f8d')+'<path d="M12 14q0-9 8-9t8 9q-2-5-8-5t-8 5z" fill="#4a3527"/><path d="M15 19q5 6 10 0l-1 4q-4 3-8 0z" fill="#4a3527"/><circle cx="31" cy="30" r="4" fill="#ffc92e"/><path d="M31 34v4M31 36.500h2.500"/>',
+ faldone:'<path d="M6 12l5-5h22v25l-5 5H6z" fill="#d9a066"/><path d="M6 12h22v25M28 12l5-5" fill="none"/><path d="M9 9.500h20M10.500 8h20" stroke="#fff"/><path d="M17 12v25" stroke="#cf1f2b" stroke-width="2.400"/>'+occhi(11,20,11)+'<path d="M10 30l3-2 3 2 3-2 3 2 3-2" fill="none"/>',
+ comma:'<path d="M27 9q-3-5-9-4t-5 7 9 8 6 9-9 6-6-5" fill="none" stroke="#17338f" stroke-width="8"/><path d="M27 9q-3-5-9-4t-5 7 9 8 6 9-9 6-6-5" fill="none" stroke="#7fc4ef" stroke-width="4.500"/><circle cx="20" cy="20" r="6.500" fill="#7fc4ef"/>'+occhi(17,19,6)+'<path d="M18 23.500h4"/>',
+ telefono:'<path d="M6 17q-2-9 14-9t14 9l-7 1-1-4H14l-1 4z" fill="#cf1f2b"/><path d="M12 18h16l5 17H7z" fill="#e8505b"/>'+occhi(16,23,8)+'<path d="M14 30l3 2 3-2 3 2 3-2" fill="none"/><path d="M3 7l2 3M9 2l1 4M37 7l-2 3M31 2l-1 4"/>',
+ smartphone:'<path d="M11 4h18q2 0 2 2v28q0 2-2 2H11q-2 0-2-2V6q0-2 2-2z" fill="#4b4f63"/><path d="M12 8h16v23H12z" fill="#dff0ff"/>'+occhi(16,14,8)+'<path d="M16 21q4-3 8 0" fill="none"/><path d="M14 25h3M19 25h2M23 25h3M14 28h2M18 28h4M24 28h2" stroke-width="1"/>',
+ trottola:'<path d="M20 38l-4-9h8z" fill="#cfd6e4"/><path d="M3 21l8-7h18l8 7-8 7H11z" fill="#3f9f8d"/><path d="M11 14l3 14M29 14l-3 14" /><path d="M14 14q0-6 6-6t6 6z" fill="#ffc92e"/>'+occhi(16.500,20,7)+'<path d="M2 12q4-6 9-8M38 31q-3 4-7 6" fill="none"/>',
+ pet:'<path d="M2 27h36v10H2z" fill="#4b4f63"/><path d="M5 30h5v4H5zM30 30h5v4h-5z" fill="#cfd6e4"/><path d="M10 27q-2-17 10-17t10 17z" fill="#f58ab0"/><path d="M11 15q1-9 9-9t9 9z" fill="#ffc92e"/><path d="M8 15h24"/>'+occhi(16.500,20,7)+'<path d="M18 24.500h4"/>',
+ oste:corpo('#c98a4b')+'<path d="M15 25h10v12H15z" fill="#fff"/><path d="M14 18q6-3 12 0l-1 4q-5 3-10 0z" fill="#e07b39"/><path d="M28 24h7v9h-7zM35 26h3v5h-3" fill="#ffc92e"/><path d="M27 24q1-4 4-2 4-2 5 2z" fill="#fff"/>',
+ cartografo:corpo('#6aa35a')+'<path d="M9 11h22l-4-7H13z" fill="#6aa35a"/><path d="M9 25l7 2 8-2 7 2v10l-7-2-8 2-7-2z" fill="#fff"/><path d="M12 30l4 2 4-3 6 3M25 28l3 3M28 28l-3 3" fill="none" stroke="#cf1f2b"/>',
+ scheda:'<path d="M12 6l19-3 4 28-19 4z" fill="#cfe1f7"/><path d="M6 8h20v29H6z" fill="#fff"/><path d="M9 12h9M9 28h14M9 31h14M9 34h8"/>'+occhi(12,19,8)+'<circle cx="16" cy="24.500" r="2" fill="#cf1f2b"/>',
+ libro:'<path d="M20 11Q12 5 3 8v25q9-3 17 3 8-6 17-3V8q-9-3-17 3z" fill="#fff"/><path d="M20 11v25"/><path d="M6 27q6-1 11 2M34 27q-6-1-11 2M6 23q6-1 11 2M34 23q-6-1-11 2" fill="none" stroke-width="1"/>'+occhi(12,16,16)+'<path d="M8 13l6-2M32 13l-6-2"/>',
+ pedone:'<path d="M9 37h22l-3-6H12z" fill="#fff"/><path d="M14 31q4-5 3-12h6q-1 7 3 12z" fill="#fff"/><circle cx="20" cy="12" r="8" fill="#fff"/>'+occhi(16.500,11,7)+'<path d="M14 6q6-6 12 0" fill="none"/><path d="M17 16q3 2 6 0" fill="none"/>',
+ drago:'<path d="M8 20L1 9l11 5zM32 20l7-11-11 5z" fill="#cf1f2b"/><path d="M9 37q-3-15 4-23l1-8 5 5h2l5-5 1 8q7 8 4 23z" fill="#3f9f8d"/><path d="M14 37q-1-9 6-11 7 2 6 11z" fill="#d9f0c8"/>'+occhi(16,16,8)+'<path d="M15 22h10l-2 3-1.500-2-1.500 2-1.500-2-1.500 2z" fill="#fff"/><path d="M15 31h10M14.500 34h11" />',
+ tesoro:'<path d="M5 19h30v17H5z" fill="#c98a4b"/><path d="M5 19q0-11 15-11t15 11z" fill="#d9a066"/><path d="M9 19q2-5 5-2 3-6 6-1 4-5 6 1 3-2 5 2z" fill="#ffc92e"/><path d="M17 19h6v7h-6z" fill="#ffc92e"/><path d="M20 21.500v2M11 19v17M29 19v17"/>',
+ cuore:'<path d="M20 35Q3 22 6 12q5-8 14 1 9-9 14-1 3 10-14 23z" fill="#cf1f2b"/>',
+ sacco:'<path d="M14 11q-10 8-9 18 0 8 15 8t15-8q1-10-9-18z" fill="#d9a066"/><path d="M13 5l4 2 3-3 3 3 4-2-2 7H15z" fill="#d9a066"/><path d="M14 12h12" stroke="#cf1f2b" stroke-width="2.500"/>'
+};
+const dis=(k,e='')=>`<g ${e} fill="none" stroke="#17338f" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round">${D[k]}</g>`;
+const ico=k=>`<svg viewBox="0 0 40 40" aria-hidden="true">${dis(k)}</svg>`;
+const faccia=n=>{const p={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]}[n];
+ return `<svg viewBox="0 0 40 40" role="img" aria-label="Dado: ${n}"><rect x="4" y="4" width="32" height="32" rx="7" fill="#fff" stroke="#17338f" stroke-width="2"/>${p.map(i=>`<circle cx="${11+(i-1)%3*9}" cy="${11+Math.floor((i-1)/3)*9}" r="3.200" fill="#cf1f2b"/>`).join('')}</svg>`};
+
+/* ---------- Classi e incontri ---------- */
+const CLASSI={
+ dirigente:{n:'Dirigente',d:'Vai dritto al problema e vuoi sapere quanto costa. Sai leggere un capitolato senza piangere.',rotta:['dash','corsi','note']},
+ sviluppatore:{n:'Sviluppatore',d:'Prima guardi come è fatto, poi se funziona. Sul tuo computer funzionava.',rotta:['nonna','spam','bey','pet']},
+ giocatore:{n:'Giocatore di ruolo',d:'Leggi il regolamento per diletto e controlli sempre se ci sono trappole.',rotta:['4ad','mappe','pg']}};
+// Domande del Custode. La classe è quella con più punti; il motivo della visita (terza domanda) decide il percorso.
+const DOMANDE=[
+ {q:'Squilla il telefono, numero sconosciuto. Che fai?',peso:1,r:[
+  ['Rispondo: potrebbe essere importante','dirigente'],['Tiro un dado e decide lui','giocatore'],['Cerco come bloccare tutto il prefisso','sviluppatore']]},
+ {q:'Venerdì, 17:58. Qualcosa smette di funzionare.',peso:1,r:[
+  ['Apro i log','sviluppatore'],['Chiedo chi se ne occupa','dirigente'],['È chiaramente una trappola','giocatore']]},
+ {q:'Che cosa ti porta in questo dungeon?',peso:1.5,r:[
+  ['Cerco strumenti per le mie partite','giocatore'],['Cerco qualcosa di utile per il mio ente o la mia azienda','dirigente'],['Voglio vedere il codice, e magari metterci mano','sviluppatore']]}];
+// Ultima domanda, diversa secondo il motivo della visita: la risposta è il primo progetto da visitare.
+const META={
+ dirigente:{q:'Qual è il tuo grattacapo del momento?',r:[['Servizi che si fermano senza avvisare','dash'],['Colleghi da formare su AI, GDPR e protocollo','corsi'],['Capire quanto costa davvero il software','note']]},
+ sviluppatore:{q:'Quale progetto apriresti per primo?',r:[["Un'interfaccia che possa usare anche una nonna",'nonna'],["Un'app che protegge senza andare su Internet",'spam'],['Il video rivisto fotogramma per fotogramma','bey'],['Una cosa inutile, ma bellissima','pet']]},
+ giocatore:{q:'Che cosa manca al tuo tavolo?',r:[['Gli altri giocatori','4ad'],['La mappa','mappe'],['Il personaggio, e si gioca tra dieci minuti','pg']]}};
+const PARTENZA={G:[3,12],O:[4,8],T:[10,8],L:[2,3],C:[7,8]}; // casella di partenza per stanza
+// azioni: [testo, classe avvantaggiata]. Si vince con 4 o più.
+const INC=[
+{id:'dash',s:'faldone',x:2,y:10,n:'Il Faldone del 1987',t:'"Senza numero di protocollo non si passa. E nemmeno con."',a:[['Chiedi un accesso agli atti','dirigente'],['Digitalizzalo di nascosto','sviluppatore']],
+ v:'Il faldone si scioglie in un unico file ordinato.',p:'Dash4Muni',d:'Una pagina sola per i sistemi informativi di un Comune: stato dei servizi, notizie, avvisi via email quando qualcosa smette di rispondere.',l:[['Prova la demo','https://giovannidad.github.io/Dash4Muni/'],['Codice',GH+'Dash4Muni']]},
+{id:'corsi',s:'comma',x:5,y:12,n:'Il Comma Errante',t:'"Sono il 7-ter. Mi hanno rinviato, abrogato e poi richiamato in vita. Tu sai almeno a cosa mi applico?"',a:[['Cita il testo coordinato','dirigente'],['Contesta la sua interpretazione','giocatore']],
+ v:'Il comma trova finalmente il suo articolo e si commuove.',p:'Corsi',d:'Libri, slide e test su AI Act, GDPR e protocollo informatico, pensati per chi lavora in un Comune. Tre livelli per ogni corso.',l:[['Apri i corsi',GH+'Corsi']]},
+{id:'nonna',s:'smartphone',x:1,y:5,n:'Lo Smartphone Illeggibile',t:'Ha quarantadue icone, tutte minuscole. Una nonna lo fissa da tre giorni e sta per vincere lei.',a:[['Ingrandisci tutto','sviluppatore'],['Allea la nonna al gruppo','giocatore']],
+ v:'La nonna finisce il lavoro. Ti offre una caramella.',p:'GrandmaLauncher',d:'Schermata iniziale Android con pulsanti grandi e temi ad alto contrasto, per persone anziane e per chi vuole un telefono semplice.',l:[['Codice e download',GH+'GrandmaLauncher']]},
+{id:'bey',s:'trottola',x:3,y:6,n:'La Trottola Contestata',t:'"Sei uscita prima tu!" "No, tu!" Gira da ore. Nessuno ha visto bene.',a:[['Chiedi il VAR','sviluppatore'],['Istituisci una commissione','dirigente']],
+ v:'Al rallentatore non ci sono dubbi. La trottola accetta il verdetto.',p:'BeyVideoAssist',d:'App Android che registra una sfida di Beyblade e la rivede al rallentatore, fotogramma per fotogramma.',l:[['Codice e download',GH+'BeyVideoAssist']]},
+{id:'pet',s:'pet',x:1,y:8,n:"L'Abitante della Touch Bar",t:'Vive in una striscia luminosa che tutti avevano dimenticato. Ha un casco da cantiere e ha fame.',a:[['Dagli un compito','sviluppatore'],['Lancia un incantesimo di amicizia','giocatore']],
+ v:'Ti ha adottato. Ora tocca a te.',p:'TamagochiBar',d:'Un animaletto in pixel art che vive nella Touch Bar del MacBook Pro.',l:[['Guardalo al lavoro',GH+'TamagochiBar']]},
+{id:'spam',s:'telefono',x:7,y:5,n:'Il Call Center Errante',t:'"Buongiorno! Parlo con il responsabile del dungeon? È solo per un\'offerta luce e gas."',a:[['Digli che è già in un altro dungeon','dirigente'],['Blocca il prefisso','sviluppatore'],['Fingiti un mostro','giocatore']],
+ v:'Silenzio. Un silenzio bellissimo.',p:'SpamCallBlocker',d:"App Android che rifiuta le chiamate dall'estero e dai numeri che scegli tu. Non accede a Internet: i dati restano sul telefono.",l:[['Codice e download',GH+'SpamCallBlocker']]},
+{id:'4ad',s:'oste',x:12,y:5,n:"L'Oste Senza Avventori",t:'"Il gruppo ha dato buca di nuovo. Uno ha il calcetto, uno il battesimo. Tu almeno resti?"',a:[['Gioca da solo, e bene','giocatore'],['Fissa una riunione di allineamento','dirigente']],
+ v:'La partita comincia lo stesso. I dadi rotolano sul tavolo.',p:'4AD Solo Companion',d:'Tavolo da gioco per Four Against Darkness in solitario, con mappa a matita e dadi 3D. Accetta avventure scritte da altri.',l:[['Gioca nel browser','https://giovannidad.github.io/4AD-Solo-Companion/'],['Codice',GH+'4AD-Solo-Companion']]},
+{id:'mappe',s:'cartografo',x:13,y:7,n:'Il Cartografo Smarrito',t:'"Ho disegnato questo posto. Poi ho perso la mappa. Era in tasca. La tasca era sulla mappa."',a:[['Generane una nuova','sviluppatore'],['Tieni sempre la destra','giocatore']],
+ v:'Il cartografo ritrova la strada, in 2D e in 3D.',p:'DungeonAutoMaps',d:'Editor di dungeon: disegni la mappa a mano o la generi in automatico, la guardi in 2D o in 3D isometrico e la esporti in PNG.',l:[['Codice e prova online',GH+'DungeonAutoMaps']]},
+{id:'pg',s:'scheda',x:11,y:7,n:'La Scheda Incompiuta',t:'"Mancano solo caratteristiche, talenti, equipaggiamento, allineamento e nome. Ci metti un attimo, no?"',a:[['Compilala tirando a caso','giocatore'],['Falla compilare a un programma','sviluppatore']],
+ v:'La scheda è completa. Il personaggio si chiama Gino.',p:'Generatori di personaggi',d:'App web per creare personaggi di La Leggenda dei Cinque Anelli, Cosmere e The Strange, a mano o con il caso.',l:[['Cinque Anelli','https://giovannidad.github.io/L5r-character-manager/'],['Cosmere','https://giovannidad.github.io/cosmere-pg-generator/'],['The Strange','https://giovannidad.github.io/TheStrange-Character-Creator/']]},
+{id:'note',s:'libro',x:3,y:1,n:'Il Libro Che Parla Troppo',t:'"Sai quante startup sono morte in questo scaffale? Siediti. Comincio dal 2015."',a:[['Chiedi quanto è costato','dirigente'],['Verifica le fonti','sviluppatore']],
+ v:'Il libro ti lascia un sussurro: "Nella Taverna, la parete nord suona a vuoto."',p:"Dadd's Notes",d:'Su Substack: storie di startup, paper di informatica spiegati e costi reali del software.',l:[['Leggi su Substack','https://giovannidad.substack.com/']]},
+{id:'scacchi',s:'pedone',x:13,y:1,n:'Il Pedone Ambizioso',t:'"Ancora sette caselle e divento regina. Tu invece che piani hai?"',a:[['Sacrifica un alfiere','giocatore'],['Proponi una promozione','dirigente']],
+ v:'Il pedone promuove. Hai trovato la stanza segreta.',p:'Corso di scacchi',d:'Da Elo 700 a 1500: libro, slide e test, dalle basi al gioco con un piano.',l:[['Apri il corso',GH+'Corsi/tree/main/Scacchi%20-%20da%20Elo%20700%20a%201500']]}
+];
+const CUSTODE={x:10,y:10}, DRAGO={x:8,y:2}, SERVONO=5, FINE_N=INC.length;
+const INVITI=[
+ ['Racconta come il tuo ente controlla i servizi',GH+'Dash4Muni/issues/new?title='+encodeURIComponent('Come controlliamo i servizi nel nostro ente')],
+ ["Proponi un'avventura per 4AD",GH+'4AD-Solo-Companion/issues/new?title='+encodeURIComponent("Proposta di avventura: ")],
+ ["Suggerisci un'idea per un'app Android",GH+'GrandmaLauncher/issues/new?title='+encodeURIComponent('Idea: ')],
+ ['Segnala un errore in un corso',GH+'Corsi/issues/new?title='+encodeURIComponent('Correzione al corso: ')]];
+
+const PRIMO={dirigente:0,giocatore:1,sviluppatore:2}; // invito mostrato per primo
+
+/* ---------- Stato ---------- */
+const K='dungeon-giovanni-1';
+const nuovo=()=>({c:null,x:10,y:12,vis:[],vinti:[],cuori:5,tiri:0,caffe:0,segreta:false,drago:false,rotta:[]});
+let S=nuovo(), scena={t:'inizio',n:0,punti:[]}, occupato=false, passo=0;
+const salva=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
+const vede=(x,y)=>{const c=at(x,y);
+ if(c==='#')return false;
+ if(c==='?')return S.segreta;
+ if(c==='+')return [[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>S.vis.includes(at(x+a,y+b)));
+ return S.vis.includes(c)};
+const chi=(x,y)=>{
+ if(x===CUSTODE.x&&y===CUSTODE.y)return {tipo:'custode',s:'custode'};
+ if(x===DRAGO.x&&y===DRAGO.y)return {tipo:'drago',s:S.drago?'tesoro':'drago'};
+ const i=INC.find(i=>i.x===x&&i.y===y&&!S.vinti.includes(i.id));return i&&{tipo:'inc',s:i.s,i}};
+
+/* ---------- Disegno della mappa ---------- */
+const mossa=(a,b)=>((a*37+b*71)%7-3)*.35; // leggera irregolarità della penna
+function mappa(){
+ let suolo='',muri='',porte='',gente='',nomi='';
+ for(let y=0;y<M.length;y++)for(let x=0;x<15;x++){
+  const X=x*C,Y=y*C;
+  if(!vede(x,y))continue;
+  const c=at(x,y);
+  suolo+=`<rect x="${X}" y="${Y}" width="${C}" height="${C}" fill="#fff"/><path d="M${X} ${Y}h${C}v${C}" stroke="#cfe1f7" fill="none"/>`;
+  if(c==='+'||c==='?'){const v=at(x,y-1)!=='#';
+   porte+=v?`<path d="M${X+3} ${Y+13}h${C-6}v14h-${C-6}z" fill="${c==='?'?'#f9c5c9':'#ffc92e'}" stroke="#17338f" stroke-width="2.500"/><circle cx="${X+29}" cy="${Y+20}" r="2" fill="#17338f"/>`
+    :`<path d="M${X+13} ${Y+3}h14v${C-6}h-14z" fill="#ffc92e" stroke="#17338f" stroke-width="2.500"/><circle cx="${X+20}" cy="${Y+29}" r="2" fill="#17338f"/>`}
+  for(const [a,b,x1,y1,x2,y2] of [[0,-1,X,Y,X+C,Y],[0,1,X,Y+C,X+C,Y+C],[-1,0,X,Y,X,Y+C],[1,0,X+C,Y,X+C,Y+C]])
+   if(!vede(x+a,y+b)&&(at(x+a,y+b)==='#'||at(x+a,y+b)==='?'))muri+=`M${x1+mossa(x1,y1)} ${y1+mossa(y1,x1)}L${x2+mossa(x2,y2)} ${y2+mossa(y2,x2)}`;
+  const q=chi(x,y);
+  if(q)gente+=dis(q.s,`transform="translate(${X+2} ${Y+1}) scale(.92)"`);
+  if(q?.i&&S.rotta.includes(q.i.id))gente+=`<path transform="translate(${X+31} ${Y+7})" d="M0-10l3 6.500 7 1-5 5 1 7-6-3.500-6 3.500 1-7-5-5 7-1z" fill="#cf1f2b" stroke="#fff" stroke-width="2" paint-order="stroke"/>`;
+  if(!q&&INC.some(i=>i.x===x&&i.y===y))gente+=`<path d="M${X+12} ${Y+21}l6 7 11-15" fill="none" stroke="#cf1f2b" stroke-width="3" stroke-linecap="round"/>`;
+ }
+ let ombra='';
+ for(let y=0;y<M.length;y++)for(let x=0;x<15;x++)if(!vede(x,y)){
+  let v=false;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)v=v||vede(x+a,y+b);
+  if(v)ombra+=`<rect x="${x*C}" y="${y*C}" width="${C}" height="${C}" fill="url(#tratto)"/>`}
+ for(const k in STANZE)if(S.vis.includes(k)){const [n,x,y]=STANZE[k];
+  nomi+=`<text x="${x*C}" y="${y*C+8}" text-anchor="middle" font-size="25" fill="#cf1f2b" stroke="#fff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">${n}</text>`}
+ const eroe=S.c?`<g id="eroe" transform="translate(${S.x*C} ${S.y*C})"><ellipse cx="20" cy="36" rx="15" ry="5" fill="#ffc92e"/>${dis(S.c,'transform="translate(1 -3)"')}</g>`:'';
+ $('#mappa').innerHTML=`<defs><pattern id="q" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#cfe1f7"/></pattern>
+ <pattern id="tratto" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M1 9L8 2M5 10l6-6M12 18l7-7M11 13l5-5M2 18l5-4M13 3l5 4M9 12l-6 3" stroke="#8aa2dd" stroke-width="1.500" fill="none"/></pattern></defs>
+ <rect width="600" height="560" fill="#fff"/><rect width="600" height="560" fill="url(#q)"/>${ombra}${suolo}<path d="${muri}" stroke="#17338f" stroke-width="4" stroke-linecap="round" fill="none"/>${porte}${nomi}${gente}${eroe}${S.c?'':copertina()}`}
+const copertina=()=>`<rect x="60" y="70" width="480" height="420" rx="8" fill="#fff" stroke="#17338f" stroke-width="4"/>
+ <path d="M150 490V250q0-120 150-120t150 120v240z" fill="#17338f"/><path d="M180 490V260q0-95 120-95t120 95v230z" fill="#0c1c55"/>
+ <path d="M150 330h30M150 410h30M420 330h30M420 410h30M163 250l28 6M437 250l-28 6M214 168l16 24M386 168l-16 24M300 130v35" stroke="#fff" stroke-width="3"/>
+ <path d="M205 490l25-38h140l25 38z" fill="#ffc92e"/><g transform="translate(225 300) scale(3.800)">${dis('drago')}</g>
+ <g transform="translate(76 400) scale(2.100)">${dis('giocatore')}</g><g transform="translate(440 400) scale(2.100)">${dis('sviluppatore')}</g>
+ <text x="300" y="112" text-anchor="middle" font-size="34" fill="#cf1f2b">Undici progetti, un drago</text>`;
+
+/* ---------- Pannello ---------- */
+const link=l=>l.map(([t,u],i)=>`<a class="btn ${i?'':'primary'}" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('');
+const testa=(k,h,p)=>`<div class="testa">${ico(k)}<div><h2>${h}</h2>${p||''}</div></div>`;
+function stato(){
+ $('#stato').innerHTML=S.c?`<span role="img" aria-label="Pazienza: ${S.cuori} su 5">Pazienza ${ico('cuore').repeat(S.cuori)}</span><span>${ico('sacco')} Bottino ${S.vinti.length} su ${FINE_N}</span>`:'<span>Due o tre minuti, un dado a sei facce</span>'}
+function pannello(fuoco){
+ stato();let h='';const s=scena;
+ if(s.t==='inizio'){const c=s.n===3&&s.punti[2][0],d=c?META[c]:DOMANDE[s.n];
+  h=testa('custode',s.n?`Domanda ${s.n+1} di 4`:'Il Custode',s.n?'':'<p>"Alt. Quattro domande, e ti dico da dove cominciare."</p>')+`<p style="font-size:23px">${d.q}</p>
+  <div class="azioni">${d.r.map(([x],n)=>`<button type="button" data-risposta="${n}">${x}</button>`).join('')}</div>${s.n?'<div class="fila"><button type="button" data-indietro>Torna alla domanda prima</button></div>':'<p style="font-size:17px">Le risposte restano in questo browser.</p>'}`}
+ if(s.t==='profilo'){const [primo,...altri]=S.rotta.map(id=>INC.find(i=>i.id===id));
+  h=testa(S.c,CLASSI[S.c].n,'<p class="rosso">Il Custode ha deciso</p>')+`<p>${CLASSI[S.c].d}</p><p>Comincia da <b class="rosso">${primo.p}</b>: ${primo.n[0].toLowerCase()+primo.n.slice(1)} è qui vicino. Poi cerca ${altri.map(i=>i.p).join(' e ')}. Sulla mappa sono segnati con una stella.</p>
+  <div class="fila"><button type="button" class="primary" data-via>Entra nel dungeon</button><button type="button" data-rifai>Rispondi di nuovo</button></div>`}
+ if(s.t==='giro')h=`<h2>${s.h}</h2><p>${s.p}</p>${S.rotta.length?`<p>I progetti scelti per te:</p><ul class="rotta">${S.rotta.map(id=>{const i=INC.find(i=>i.id===id),f=S.vinti.includes(id);return `<li>${ico(i.s)}<span>${f?`<s>${i.p}</s>, trovato`:`${i.p}, ${DOVE[at(i.x,i.y)]}`}</span></li>`}).join('')}</ul>`:''}`;
+ if(s.t==='incontro'){const i=s.i;
+  h=testa(i.s,i.n)+`<p>${i.t}</p>${s.esito?`<div class="dado">${faccia(s.dado)}<p class="rosso">${s.esito}</p></div>`:''}
+  <div class="azioni">${i.a.map(([t,c],n)=>`<button type="button" data-tiro="${n}"><span>${t}<br><small>${serve(c,s.err)}${c===S.c?`, sei ${CLASSI[c].n.toLowerCase()}`:''}</small></span></button>`).join('')}
+  <button type="button" data-via>Torna indietro</button></div>`}
+ if(s.t==='tiro')h=testa(s.i?s.i.s:'drago',s.i?s.i.n:'Il Drago del Backlog')+`<div class="dado gira" id="dado">${faccia(1)}<p>Il dado rotola...</p></div>`;
+ if(s.t==='premio')h=testa(s.i.s,s.i.p,'<p class="rosso">Nuovo bottino</p>')+`<div class="dado">${faccia(s.dado)}<p>${s.i.v}</p></div><p>${s.i.d}</p><div class="fila">${link(s.i.l)}</div><button type="button" data-via>Continua a esplorare</button>`;
+ if(s.t==='custode')h=testa('custode','Il Custode')+`<p>"Mi chiamo Giovanni. Di giorno mi occupo di sistemi informativi e protezione dei dati nella pubblica amministrazione, di sera scrivo software per tirare dadi. Il drago sta a nord, oltre il corridoio: portagli almeno ${SERVONO} progetti."</p><div class="fila">${link([['Il mio sito','https://www.giovannidaddabbo.com'],['GitHub','https://github.com/giovannidad']])}</div><button type="button" data-via>Continua a esplorare</button>`;
+ if(s.t==='drago'){const ok=S.vinti.length>=SERVONO;
+  h=testa('drago','Il Drago del Backlog')+`<p>${ok?'"Ho 312 richieste aperte, tutte urgenti. Hai portato rinforzi?" Il tuo zaino è pieno di progetti: hai +2 al dado.':`"Con ${S.vinti.length===1?'un progetto':S.vinti.length+' progetti'} non mi chiudi nemmeno una richiesta. Torna quando ne hai ${SERVONO}."`}</p>
+  ${s.esito?`<div class="dado">${faccia(s.dado)}<p class="rosso">${s.esito}</p></div>`:''}<div class="azioni">${ok?`<button type="button" class="primary" data-drago><span>Affronta il backlog<br><small>Vinci con ${Math.max(2,3-(s.err||0))} o più</small></span></button>`:''}<button type="button" data-via>Torna indietro</button></div>`}
+ if(s.t==='fine')h=testa('tesoro','Hai trovato il tesoro')+`<p>Il tesoro è una casella di posta vuota. Quasi: c'è posto per un messaggio, e potrebbe essere il tuo.</p>
+  <div class="azioni">${[...INVITI].sort((a,b)=>(b===INVITI[PRIMO[S.motivo]])-(a===INVITI[PRIMO[S.motivo]])).map(([t,u],n)=>`<a class="btn ${n?'':'primary'}" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div>
+  <p>${punteggio()}</p><div class="fila"><button type="button" data-copia>Copia il punteggio</button><button type="button" data-via>Esplora ancora</button></div><p id="copiato" role="status"></p>`;
+ $('#scena').innerHTML=h;
+ if(fuoco){const b=$('#scena button:not([disabled]),#scena a');(b||$('#scena')).focus({preventScroll:true});
+  if(innerWidth<=800){const r=$('#lato').getBoundingClientRect();if($('#scena').getBoundingClientRect().bottom>innerHeight)scrollBy({top:Math.min(r.top-8,$('#scena').getBoundingClientRect().bottom-innerHeight+16),behavior:quieto?'auto':'smooth'})}}}
+const classe=p=>{const v={};p.forEach(([c,n])=>v[c]=(v[c]||0)+n);return Object.keys(v).sort((a,b)=>v[b]-v[a])[0]};
+const soglia=(c,err=0)=>Math.max(2,(c===S.c?3:4)-err);
+const serve=(c,err)=>`Vinci con ${soglia(c,err)} o più`;
+const titolo=()=>S.vinti.length===FINE_N?'Archivista Supremo':S.vinti.length>=8?'Funzionario di Ventura':'Avventuriero in Trasferta';
+const punteggio=()=>`Titolo: ${titolo()}. Bottino ${S.vinti.length} su ${FINE_N}, ${S.tiri} tiri di dado, ${S.caffe===1?'una pausa caffè':S.caffe+' pause caffè'}.`;
+function giro(h,p,extra){scena={t:'giro',h,p,extra};pannello()}
+const DOVE={G:'nella Sala del Consiglio',O:"nell'Officina",T:'nella Taverna',L:'nella Biblioteca, sopra l\'Officina',C:'nel corridoio centrale'};
+const ENTRA={
+ L:['La Biblioteca','Scaffali fino al soffitto. Uno dei libri sta già parlando.'],
+ D:['La tana del drago','Post-it ovunque. In mezzo, qualcosa di grande sospira.'],
+ X:['La stanza segreta','Un tavolo, una scacchiera, un pedone che ti guarda dal basso in alto.'],
+ O:['L\'Officina','Odore di saldatore e tre problemi che ti fissano.'],
+ T:['La Taverna','Il fuoco è acceso, i dadi sono sul tavolo.'],
+ C:['Il corridoio','Collega tutto con tutto. A nord c\'è una porta calda. Prima, però, qualcosa squilla.'],
+ G:['La Sala del Consiglio','Sedie di velluto, un ordine del giorno infinito.'],
+ I:['L\'Ingresso','Il Custode ti fa un cenno.']};
+
+/* ---------- Azioni ---------- */
+function incontra(q){
+ if(q.tipo==='custode')scena={t:'custode'};
+ else if(q.tipo==='drago')scena=S.drago?{t:'fine'}:{t:'drago',err:0};
+ else scena={t:'incontro',i:q.i,err:0};
+ pannello(true)}
+function tira(poi){
+ occupato=true;S.tiri++;const d=1+Math.floor(Math.random()*6);
+ const fine=()=>{clearInterval(passo);occupato=false;poi(d);salva()};
+ if(quieto)return fine();
+ let n=0;passo=setInterval(()=>{const e=$('#dado svg');if(e)e.outerHTML=faccia(1+(n*5+d)%6);if(++n>8)fine()},80)}
+function perde(){S.cuori--;if(S.cuori>0)return 'Perdi un punto di pazienza, ma hai capito il trucco.';S.cuori=5;S.caffe++;return 'Pazienza finita: pausa caffè. Torni come nuovo.'}
+function affronta(n){
+ const s=scena,i=s.i,min=soglia(i.a[n][1],s.err);scena={t:'tiro',i};pannello();
+ tira(d=>{if(d>=min){S.vinti.push(i.id);if(i.id==='note')S.segreta=true;scena={t:'premio',i,dado:d}}
+  else scena={t:'incontro',i,err:s.err+1,dado:d,esito:`${d}, non basta. ${perde()}`};
+  mappa();pannello(true)})}
+function affrontaDrago(){
+ const s=scena,min=Math.max(2,3-(s.err||0));scena={t:'tiro'};pannello();
+ tira(d=>{if(d>=min){S.drago=true;scena={t:'fine'}}else scena={t:'drago',err:(s.err||0)+1,dado:d,esito:`${d}. Il drago apre altre dieci richieste. ${perde()}`};
+  mappa();pannello(true)})}
+function via(){
+ const manca=INC.filter(i=>!S.vinti.includes(i.id)).length;
+ giro(S.drago?'Il drago dorme':'Dove vai?',S.drago?(manca?`Restano ${manca===1?'un progetto':manca+' progetti'} da trovare. Tocca il tesoro per rivedere il finale.`:'Hai trovato tutto. Tocca il tesoro per rivedere il finale.')
+  :S.vinti.length>=SERVONO?'Hai abbastanza bottino per il drago: la sua porta è in cima al corridoio.':'Tocca una casella per muoverti, o usa le frecce. Vai addosso a un personaggio per incontrarlo.');
+ $('#mappa').focus({preventScroll:true})}
+function entra(){
+ const c=at(S.x,S.y),v=c==='+'||c==='?'?[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>at(S.x+a,S.y+b)).filter(k=>/[A-Z]/.test(k)):[c];
+ const nuove=v.filter(k=>!S.vis.includes(k));S.vis.push(...nuove);
+ if(nuove.length)giro(...ENTRA[nuove[0]])}
+function muovi(dx,dy){ // vero se si è mosso
+ if(!S.c||occupato)return false;
+ const x=S.x+dx,y=S.y+dy,c=at(x,y);
+ if(c==='#')return false;
+ if(c==='?'&&!S.segreta){S.segreta=true;mappa();giro('Toc toc','La parete suona a vuoto. C\'è una porta!');salva();return false}
+ const q=chi(x,y);if(q){incontra(q);return false}
+ S.x=x;S.y=y;if(['incontro','drago','custode','premio','fine','profilo'].includes(scena.t))via();
+ entra();mappa();salva();return true}
+function strada(tx,ty){ // BFS sulle caselle note, i personaggi bloccano tranne l'arrivo
+ const k=(x,y)=>x+y*15,da={[k(S.x,S.y)]:null},coda=[[S.x,S.y]];
+ while(coda.length){const [x,y]=coda.shift();
+  if(x===tx&&y===ty){const r=[];let p=[x,y];while(da[k(...p)]){const q=da[k(...p)];r.unshift([p[0]-q[0],p[1]-q[1]]);p=q}return r}
+  for(const [a,b] of [[0,-1],[0,1],[-1,0],[1,0]]){const X=x+a,Y=y+b,arrivo=X===tx&&Y===ty;
+   if(k(X,Y) in da||!(vede(X,Y)||(arrivo&&at(X,Y)==='?'&&vede(X,Y+1)))||(chi(X,Y)&&!arrivo))continue;
+   da[k(X,Y)]=[x,y];coda.push([X,Y])}}
+ return null}
+function vai(tx,ty){
+ clearInterval(passo);const r=strada(tx,ty);if(!r||!r.length)return;
+ if(quieto){for(const m of r)if(!muovi(...m))break;return}
+ const uno=()=>{const m=r.shift();if(!m||!muovi(...m))clearInterval(passo)};uno();if(r.length)passo=setInterval(uno,110)}
+function rispondi(n){
+ const s=scena;
+ if(s.n<3){scena={t:'inizio',n:s.n+1,punti:[...s.punti,[DOMANDE[s.n].r[n][1],DOMANDE[s.n].peso]]};return pannello(true)}
+ const c=classe(s.punti),m=s.punti[2][0],id=META[m].r[n][1],i=INC.find(i=>i.id===id),st=at(i.x,i.y);
+ S=nuovo();S.c=c;S.motivo=m;[S.x,S.y]=PARTENZA[st];S.vis=[st];S.rotta=[...new Set([id,CLASSI[c].rotta.find(k=>k!==id),...CLASSI[m].rotta])].slice(0,3);
+ scena={t:'profilo'};mappa();salva();pannello(true)}
+
+/* ---------- Eventi ---------- */
+$('#mappa').addEventListener('click',e=>{
+ if(!S.c||occupato)return;const r=$('#mappa').getBoundingClientRect();
+ vai(Math.floor((e.clientX-r.left)/r.width*15),Math.floor((e.clientY-r.top)/r.height*14))});
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[e.key];
+ if(!m||!S.c||!(document.activeElement===document.body||$('.quaderno').contains(document.activeElement)))return;
+ e.preventDefault();if(occupato)return;clearInterval(passo);muovi(...m)});
+$('#scena').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b||occupato)return;const d=b.dataset;
+ if(d.risposta)rispondi(+d.risposta);else if('indietro' in d){scena={t:'inizio',n:scena.n-1,punti:scena.punti.slice(0,-1)};pannello(true)}
+ else if('rifai' in d)$('#ricomincia').click();else if(d.tiro)affronta(+d.tiro);else if('drago' in d)affrontaDrago();else if('via' in d)via();
+ else if('copia' in d){const u=location.hostname.endsWith('github.io')?location.href.split('#')[0]:'https://github.com/giovannidad';
+  const t=`Ho battuto il Drago del Backlog. ${punteggio()} ${u}`;
+  try{await navigator.clipboard.writeText(t);$('#copiato').textContent='Copiato.'}catch{$('#copiato').textContent=t}}});
+$('#ricomincia').addEventListener('click',()=>{clearInterval(passo);occupato=false;S=nuovo();scena={t:'inizio',n:0,punti:[]};salva();mappa();pannello()});
+$('#elenco').innerHTML=INC.map(i=>`<li>${ico(i.s)}<div><b>${i.p}</b><p>${i.d}</p><p>${i.l.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(', ')}</p></div></li>`).join('');
+
+/* ---------- Avvio ---------- */
+const avvia=d=>{
+ try{const v=d&&d.x?d:JSON.parse(localStorage.getItem(K));if(v&&CLASSI[v.c]&&Array.isArray(v.vis)&&Array.isArray(v.vinti))S={...nuovo(),...v}}catch{}
+ mappa();if(S.c)giro('Bentornato','La partita riprende da dove eri rimasto. Tocca una casella per muoverti, o usa le frecce.');else pannello()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+if(hot?.ready)hot.ready(avvia);else avvia(hot?.data);
+}
+</script>
+</body>
+</html>
