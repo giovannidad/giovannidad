@@ -1,0 +1,36 @@
+# Ciao, sono Giovanni
+
+Di giorno mi occupo di sistemi informativi e protezione dei dati nella pubblica amministrazione. Di sera scrivo software per tirare dadi. A volte le due cose si somigliano: in entrambi i casi conviene leggere bene il regolamento.
+
+Lavoro nell'ICT da oltre quindici anni, tra sviluppo software, gestione di progetti e cybersecurity, in Italia e all'estero.
+
+## Se dirigi un ente o un'azienda
+
+- [Dash4Muni](https://github.com/giovannidad/Dash4Muni): una pagina unica per i sistemi informativi di un Comune, con lo stato dei servizi e un avviso via email quando uno smette di rispondere. Non usa database e si installa copiando i file su un server web. C'è una [demo online](https://giovannidad.github.io/Dash4Muni/).
+- [Corsi](https://github.com/giovannidad/Corsi): materiali di formazione su AI Act, GDPR e protocollo informatico, pensati per chi lavora in un Comune. C'è anche un corso di scacchi, per le riunioni lunghe.
+- [Substack](https://giovannidad.substack.com/): articoli per imprenditori non tecnici, per esempio su quanto costa mantenere un software dopo averlo comprato. Non vendo nulla, quindi puoi leggere tranquillo.
+
+## Se sviluppi
+
+- [SpamCallBlocker](https://github.com/giovannidad/SpamCallBlocker): app Android che rifiuta le chiamate dall'estero e dai numeri che scegli tu.
+- [GrandmaLauncher](https://github.com/giovannidad/GrandmaLauncher): schermata iniziale Android a caratteri grandi, per persone anziane e per chi è stanco delle icone minuscole.
+- [BeyVideoAssist](https://github.com/giovannidad/BeyVideoAssist): il VAR del Beyblade. Registra la sfida e la rivede al rallentatore, fotogramma per fotogramma.
+- [TamagochiBar](https://github.com/giovannidad/TamagochiBar): un animaletto che vive nella Touch Bar del MacBook Pro. Qualcuno doveva pur trovarle un uso.
+
+## Se giochi di ruolo
+
+- [4AD Solo Companion](https://github.com/giovannidad/4AD-Solo-Companion): tavolo da gioco per Four Against Darkness in solitario, con mappa a matita e dadi 3D. Puoi scrivere le tue avventure e caricarle: il formato è [documentato qui](https://github.com/giovannidad/4AD-Solo-Companion/blob/HEAD/docs/MODULI.md).
+- [DungeonAutoMaps](https://github.com/giovannidad/DungeonAutoMaps): disegna o genera dungeon, in 2D e in 3D isometrico.
+- Creazione dei personaggi per [La Leggenda dei Cinque Anelli](https://github.com/giovannidad/L5r-character-manager), [Cosmere](https://github.com/giovannidad/cosmere-pg-generator) e [The Strange](https://github.com/giovannidad/TheStrange-Character-Creator).
+
+I progetti sui giochi sono amatoriali e non ufficiali.
+
+## Dammi una mano, o un'idea
+
+Apri una issue nel repository che ti interessa: vanno bene segnalazioni, proposte e domande, anche se non scrivi codice. Un'avventura per 4AD o il racconto di come il tuo ente controlla i propri servizi valgono quanto una pull request.
+
+Per tutto il resto mi trovi su [giovannidaddabbo.com](https://www.giovannidaddabbo.com) e su [Substack](https://giovannidad.substack.com/).
+
+---
+
+**In English:** I run IT systems and data protection in the Italian public sector, and I build Android apps and tabletop RPG tools in my spare time. Issues, ideas and pull requests are welcome, in English or Italian.
