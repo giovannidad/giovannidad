@@ -1,5 +1,9 @@
 # Ciao, sono Giovanni
 
+<a href="https://giovannidad.github.io/giovannidad/"><img src="docs/ingresso.svg" width="100%" alt="Il dungeon di Giovanni: entra e gioca"></a>
+
+I miei progetti sono nascosti in un [dungeon da giocare nel browser](https://giovannidad.github.io/giovannidad/). Se hai fretta, li trovi tutti qui sotto.
+
 Di giorno mi occupo di sistemi informativi e protezione dei dati nella pubblica amministrazione. Di sera scrivo software per tirare dadi. A volte le due cose si somigliano: in entrambi i casi conviene leggere bene il regolamento.
 
 Lavoro nell'ICT da oltre quindici anni, tra sviluppo software, gestione di progetti e cybersecurity, in Italia e all'estero.
