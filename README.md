@@ -25,16 +25,6 @@ Lavoro nell'ICT da oltre quindici anni, tra sviluppo software, gestione di proge
 
 I progetti sui giochi sono amatoriali e non ufficiali.
 
-## Ultimi articoli
-
-<!-- ARTICOLI:INIZIO -->
-- [Sette mesi, 48 clienti, zero stipendio: perché Liddi ha spento le luci](https://giovannidad.substack.com/p/sette-mesi-48-clienti-zero-stipendio), 30 dicembre 2026
-- [Agenti IA e sicurezza: skill da controllare, siti da rifare, sandbox in millisecondi](https://giovannidad.substack.com/p/agenti-ia-e-sicurezza-skill-da-controllare), 28 dicembre 2026
-- [Osservazione indiretta, nuovi algoritmi crittografici, stabilizzazione della previsione, corruzione negli appalti e ottimizzazione energetica](https://giovannidad.substack.com/p/osservazione-indiretta-nuovi-algoritmi), 23 dicembre 2026
-- [Due startup, diciotto mesi di pivot e un'uscita decisa troppo tardi (Zenvet e Micury)](https://giovannidad.substack.com/p/due-startup-diciotto-mesi-di-pivot), 21 dicembre 2026
-- [Sito web fatto con l'intelligenza artificiale: quanto costa davvero](https://giovannidad.substack.com/p/sito-web-intelligenza-artificiale-costi-manutenzione), 18 dicembre 2026
-<!-- ARTICOLI:FINE -->
-
 ## Dammi una mano, o un'idea
 
 Apri una issue nel repository che ti interessa: vanno bene segnalazioni, proposte e domande, anche se non scrivi codice. Un'avventura per 4AD o il racconto di come il tuo ente controlla i propri servizi valgono quanto una pull request.
