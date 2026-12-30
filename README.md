@@ -1,6 +1,6 @@
 # Ciao, sono Giovanni
 
-<a href="https://giovannidad.github.io/giovannidad/"><img src="docs/ingresso.svg" width="100%" alt="Il dungeon di Giovanni: entra e gioca"></a>
+<a href="https://giovannidad.github.io/giovannidad/"><img src="ingresso.svg" width="100%" alt="Il dungeon di Giovanni: entra e gioca"></a>
 
 I miei progetti sono nascosti in un [dungeon da giocare nel browser](https://giovannidad.github.io/giovannidad/). Se hai fretta, li trovi tutti qui sotto.
 
