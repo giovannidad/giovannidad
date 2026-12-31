@@ -61,7 +61,8 @@ img{image-rendering:pixelated}
 </section>
 <footer><p><a href="https://github.com/giovannidad">github.com/giovannidad</a>, <a href="https://www.giovannidaddabbo.com">giovannidaddabbo.com</a>. <span data-t="piede"></span></p></footer>
 
-<script src="contenuti.js"></script>
+<!-- Cambia il numero quando modifichi index.html e contenuti.js insieme -->
+<script src="contenuti.js?v=4"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -92,7 +93,7 @@ const COSTUMI={
 const costumi={};for(const k in COSTUMI)costumi[k]=GAMBE.map(q=>sprite([...COSTUMI[k][0],...q],{X:COSTUMI[k][1]}));
 costumi.befana[3]=sprite([...COSTUMI.befana[0].slice(0,12).map(q=>q.slice(0,12)),".yykNNrNNNNk","yyyynnnnnnnnnnnn",".yyykNNkNNk",".....kk.kk"]); // in salto vola sulla scopa
 let festa=null; // festa di oggi, secondo l'orologio di chi gioca; ?festa=natale serve per provarla
-const guardaData=()=>{let prova;try{prova=new URLSearchParams(location.search).get('festa')}catch{}const d=new Date();festa=CONTENUTI.feste.find(f=>prova?f.costume===prova:f.giorno===d.getDate()&&f.mese===d.getMonth()+1)||null;if(festa&&!costumi[festa.costume])festa=null};
+const guardaData=()=>{let prova;try{prova=new URLSearchParams(location.search).get('festa')}catch{}const d=new Date();festa=(CONTENUTI.feste||[]).find(f=>prova?f.costume===prova:f.giorno===d.getDate()&&f.mese===d.getMonth()+1)||null;if(festa&&!costumi[festa.costume])festa=null};
 const figura=k=>festa?costumi[festa.costume]:eroi[k];
 const MOSTRI={
  slime:["....kkkkkk","..kkeeeeeekk",".keeeweeeweek",".keeekeeekeek","keeeeeeeeeeeek","keEeeeeeeeeEek","kEEEeeeeEEEEEk",".kkkkkkkkkkkk"],
@@ -411,7 +412,7 @@ function elenco(){const mie=P.prof?[...new Set([P.prof.meta,...CLASSI[P.prof.ero
  const inv=CONTENUTI.progetti.filter(p=>p.invito),m=P.prof&&[P.prof.meta,...CLASSI[P.prof.eroe].r].find(i=>INC[i].invito);
  $('#inviti').innerHTML=[...inv].sort((a,b)=>(b.id===m)-(a.id===m)).map(p=>`<a class="btn ${p.id===m?'primo':''}" href="${GH+p.invito[1]}/issues/new?title=${encodeURIComponent(T_(p.invito[2]))}" target="_blank" rel="noopener">${T_(p.invito[0])}</a>`).join('');
  $('#presenta').textContent=T_(CONTENUTI.presentazione);
- $('#cv').hidden=!CONTENUTI.cv.length;$('#vocicv').innerHTML=CONTENUTI.cv.map(v=>`<li><b>${T_(v.titolo)}</b><span>${T_(v.dove)}, ${v.periodo}</span><p>${T_(v.testo)}</p></li>`).join('')}
+ const cv=CONTENUTI.cv||[];$('#cv').hidden=!cv.length;$('#vocicv').innerHTML=cv.map(v=>`<li><b>${T_(v.titolo)}</b><span>${T_(v.dove)}, ${v.periodo}</span><p>${T_(v.testo)}</p></li>`).join('')}
 /* Testi fissi della pagina */
 const FISSI={pausa:['Pausa','Pause'],progetti:['Progetti','Projects'],titolo2:['Le reliquie di Giovanni',"Giovanni's relics"],torna:['Torna al gioco','Back to the game'],installa:['Installa il gioco','Install the game'],comeinst:['Per installarlo su iPhone o iPad: apri il menu Condividi di Safari e scegli "Aggiungi alla schermata Home".','To install it on iPhone or iPad: open the Share menu in Safari and choose "Add to Home Screen".'],cv:['Curriculum','Résumé'],messaggio:['Lascia un messaggio','Leave a message'],
  piede:['I progetti sui giochi sono amatoriali e non ufficiali. Le risposte e i progressi restano in questo browser. Carattere: Jersey 15, licenza SIL OFL 1.1.','The game-related projects are unofficial fan work. Your answers and progress stay in this browser. Typeface: Jersey 15, SIL OFL 1.1 licence.']};
