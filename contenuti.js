@@ -19,6 +19,15 @@ const CONTENUTI = {
     "Giovanni D'Addabbo works on IT systems and data protection in the Italian public sector. In his spare time he builds Android apps and tools for role-playing games."
   ],
 
+  /* Feste: in questi giorni l'eroe cambia vestito. Costumi disponibili: natale, jolly, befana, mare.
+     Per provarne uno in qualsiasi giorno: aggiungi ?festa=natale all'indirizzo. */
+  feste: [
+    { giorno: 25, mese: 12, costume: 'natale', neve: true, augurio: ['Buon Natale!', 'Merry Christmas!'] },
+    { giorno: 31, mese: 12, costume: 'jolly', augurio: ['Buona fine e buon principio!', 'Happy New Year!'] },
+    { giorno: 6, mese: 1, costume: 'befana', augurio: ['Buona Epifania!', 'Happy Epiphany!'] },
+    { giorno: 15, mese: 8, costume: 'mare', augurio: ['Buon Ferragosto!', 'Happy Ferragosto!'] }
+  ],
+
   /* Curriculum: finché l'elenco è vuoto, la sezione non compare. Esempio di voce:
      { periodo: '2020 - oggi', titolo: ['Ruolo', 'Role'], dove: ['Ente', 'Organisation'], testo: ['Che cosa hai fatto.', 'What you did.'] } */
   cv: [],

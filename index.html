@@ -83,6 +83,17 @@ const EROI={
  giocatore:[["","....kkkkk","...keeeeek","..keeEEEEEk","..keEkssssk","..keEsksksk","..kEEsssssk.k","...kkeeeek.knk","..kekeeeek.k.n","..kekeeggekssn","..kEkeeeek.k.n","..kkEeeeek.knk","...kEEeEEk..k"],'N']};
 const GAMBE=[[".....kXk.kXk","....kXk...kXk","....kk.....kk"],["......kXXk","......kXXk","......kkkk"],["......kXkXk",".....kXkkXk",".....kk..kk"],[".....kXXkXk",".....kkkkXk","........kk"]];
 const eroi={};for(const k in EROI)eroi[k]=GAMBE.map(g=>sprite([...EROI[k][0],...g],{X:EROI[k][1]}));
+/* Costumi delle feste: valgono per tutte le classi. Le date sono in contenuti.js */
+const COSTUMI={
+ natale:[["......kkkk","....kkrrrrkk","...krrrrrrrrk","..kwkrrrrrrrk","..kkwwwwwwwwwk","....ksssssk","....ksksksk","....kwssswk","..kkkwwwwwk","..knkrwwwrrk","..knnkrwrrrsswk","..knnkkkgkkk","...kkkrrrrrk"],'r',['Babbo Natale','Santa Claus']],
+ jolly:[["..y........y","..kk......kk",".kppkk..kkggk",".kkpppkkgggkk","...kpppggggk","....kwwwwwwk","....kwkwwkwk","....kwwrrwwk","...ykrgrgrky","..kpppkgggk","..kkppkgggwwk.y","....kpkggkkkkkgk","...kppkgggk.kpk"],'p',['Jolly','Jester']],
+ befana:[["....kkkkk","...kprrpppk","..kpprppprrk","..kprppprppk..yy","..kpkssssskk.yyyy","...kksksksk..yyyy","....ksssssSk..nn","....ksskssk...n","..kkkNNNNkkk..n","..kbbNNNNNbk..n","..kbbbNNNNkssnn","..kbbNNNNNkk..n","..kNNrNNNNNk..n"],'N',['Befana con la scopa','Befana with her broom']],
+ mare:[["","....kkkkk","...knnnnnnk","...knnnnnnnk","...knkkkkkkk","...knskbkkbk","....ksssssk","....ksswwsk","..kkkssssskk","..ksksssssksk",".kkrrwwrrwwrrkk",".krwwrrwwrrwwrk","..kkkbybybkkk"],'s',['Occhiali da sole e salvagente','Sunglasses and a swim ring']]};
+const costumi={};for(const k in COSTUMI)costumi[k]=GAMBE.map(q=>sprite([...COSTUMI[k][0],...q],{X:COSTUMI[k][1]}));
+costumi.befana[3]=sprite([...COSTUMI.befana[0].slice(0,12).map(q=>q.slice(0,12)),".yykNNrNNNNk","yyyynnnnnnnnnnnn",".yyykNNkNNk",".....kk.kk"]); // in salto vola sulla scopa
+let festa=null; // festa di oggi, secondo l'orologio di chi gioca; ?festa=natale serve per provarla
+const guardaData=()=>{let prova;try{prova=new URLSearchParams(location.search).get('festa')}catch{}const d=new Date();festa=CONTENUTI.feste.find(f=>prova?f.costume===prova:f.giorno===d.getDate()&&f.mese===d.getMonth()+1)||null;if(festa&&!costumi[festa.costume])festa=null};
+const figura=k=>festa?costumi[festa.costume]:eroi[k];
 const MOSTRI={
  slime:["....kkkkkk","..kkeeeeeekk",".keeeweeeweek",".keeekeeekeek","keeeeeeeeeeeek","keEeeeeeeeeEek","kEEEeeeeEEEEEk",".kkkkkkkkkkkk"],
  osso:["...kkkkkk","..kwwwwwwk","..kwkwwkwk","..kwwkkwwk","...kwwwwk","....kwwk","..kkwwwwkk",".kWkwkkwkWk",".kWkwwwwkWk",".kWkkwwkkWk","..k.kwwk.k","...kwkkwk","...kwk.kwk","..kwk..kwk","..kwwk.kwwk"],
@@ -259,7 +270,7 @@ function livello(){ // colonne di 16 pixel: altezza del suolo, oppure null per i
 function reliquia(n){ // prima quelle consigliate, poi tutte le altre, a rotazione
  const {meta,eroe}=P.prof,ord=[...new Set([meta,...CLASSI[eroe].r,...ORDINE.flatMap(k=>CLASSI[k].r)])];return ord[(n-1)%ord.length]}
 function parti(){
- const mappa=livello(),doni=P.prof.dono;
+ guardaData();const mappa=livello(),doni=P.prof.dono;
  G={...mappa,rk:regnoAttuale(),va:varianteAttuale(),drago:conDrago(),x:40,y:0,vy:0,terra:true,cuori:doni==='dirigente'?4:3,maxC:doni==='dirigente'?4:3,salti:0,inv:0,gemme:0,polvere:[],check:40,vel:veloc(),presi:[],boss:null,scossa:0,coyote:0,attesa:0,comp:[],uscita:0};
  modo='corsa';$('#gioco').classList.add('corre');$('#pannello').hidden=true;tela.focus({preventScroll:true});scrollTo(0,0);
  avviso(L('Livello ','Level ')+P.liv,P.liv===1?(DITO?L('Tocca per saltare','Tap to jump'):L('Spazio o clic per saltare','Space or click to jump')):nomeRegno(),2200);suona('via');musica(true)}
@@ -337,7 +348,7 @@ function disegna(){
  if(rk==='sviluppatore'){g.fillStyle=R.near;for(let i=0;i<vw/14+2;i++){const k=Math.floor(cam*.3/14)+i,h=8+(k*37%23+23)%23;poli(g,R.near,[[i*14-(cam*.3%14)-2,-1],[i*14+6-(cam*.3%14),h+(vh>250?22:0)],[i*14+15-(cam*.3%14),-1]])}}
  // particelle sospese: lucciole o scintille
  for(let i=0;i<16;i++){const x=((i*57-cam*.6+Math.sin(tempo+i)*9)%vw+vw)%vw,y=gy-12-((i*31+(rk==='sviluppatore'?tempo*16:Math.sin(tempo*.8+i)*8))%(gy*.6)+gy*.6)%(gy*.6);g.fillStyle=i%3?R.luce:'#fbf4e4';g.fillRect(x|0,y|0,1+(i%4===0),1+(i%4===0))}
- if(va===2)for(let i=0;i<46;i++){g.fillStyle='#ffffff';g.fillRect((((i*47-cam*.8+Math.sin(tempo+i)*6)%vw)+vw)%vw|0,(i*31+tempo*(22+i%3*9))%(gy+10)|0,1+(i%3===0),1+(i%3===0))}
+ if(va===2||festa?.neve)for(let i=0;i<46;i++){g.fillStyle='#ffffff';g.fillRect((((i*47-cam*.8+Math.sin(tempo+i)*6)%vw)+vw)%vw|0,(i*31+tempo*(22+i%3*9))%(gy+10)|0,1+(i%3===0),1+(i%3===0))}
  const Y=y=>Math.round(gy-y), i0=Math.floor(cam/T);
  for(let i=i0;i<=i0+vw/T+1;i++){const h=G?(i<0?0:i>=G.col.length?0:G.col[i]):0,X=i*T-cam;
   if(h===null){const y=gy+30;g.fillStyle=R.near;g.fillRect(X,gy+4,T,vh);g.fillStyle=R.fondo;g.fillRect(X,y,T,vh);g.fillStyle=R.luce;for(let k=0;k<4;k++)if((k+i+(tempo*5|0))%3===0)g.fillRect(X+k*4,y,4,1);continue}
@@ -349,7 +360,7 @@ function disegna(){
  if(!G){ // scena del menu: il Custode accanto al fuoco
   const X=innerWidth>=900?Math.round(vw*.24):Math.round(vw*.5);g.drawImage(mostri.custode,X-26,gy-16);const f=tempo*8|0;poli(g,'#5c3420',[[X+6,gy],[X+8,gy-3],[X+24,gy-3],[X+26,gy]]);
   for(const [c,w,h] of [['#d03850',7,14],['#f88038',5,10],['#ffe890',2,6]])poli(g,c,[[X+16-w,gy-3],[X+15-w/2+(f%2),gy-3-h*.6],[X+16+(f%3)-1,gy-4-h-(f%2)*2],[X+17+w/2,gy-3-h*.6],[X+17+w,gy-3]]);
-  if(P.prof||risposte.length===4){const pr=P.prof;if(pr)g.drawImage(eroi[pr.eroe][1],X+34,gy-16)}return}
+  if(P.prof||risposte.length===4){const pr=P.prof;if(pr)g.drawImage(figura(pr.eroe)[1],X+34,gy-16)}return}
  for(const p of G.plat){const X=Math.round(p.x-cam),y=Y(p.y);if(X>vw+10||X+p.w<-10)continue;g.fillStyle='#1a1024';g.fillRect(X-1,y-1,p.w+2,11);g.fillStyle=R.fill[2];g.fillRect(X,y,p.w,9);g.fillStyle=R.fill[1];g.fillRect(X,y+6,p.w,3);for(let k=8;k<p.w;k+=16)g.fillRect(X+k,y+3,1,6);
   g.fillStyle=R.top[1];g.fillRect(X,y,p.w,4);g.fillStyle=R.top[0];g.fillRect(X,y,p.w,2);if(p.mov){g.fillStyle=R.luce;g.fillRect(X+(p.w>>1)-2,y+10,4,2);g.fillRect(X+(p.w>>1)-1,y+12,2,2)}else{poli(g,R.fill[1],[[X+6,y+9],[X+p.w-6,y+9],[X+p.w-12,y+13],[X+12,y+13]])}}
  for(const e of G.ent){if(e.via)continue;const X=Math.round(e.x-cam),y=Y(e.y+(e.oy||0));if(X<-30||X>vw+30)continue;
@@ -368,7 +379,7 @@ function disegna(){
  const B=G.boss;if(B){const X=Math.round(BX()+B.px),y=gy-62+(Math.sin(tempo*3)*4|0)-(B.vinto?B.vinto*36:0)|0;g.drawImage(drago(Math.max(0,DR))[(tempo*(B.vinto?9:4)|0)%2],X,y);const c=B.pross-B.t;if(!B.vinto&&c<.6&&c>0&&B.n<B.tot){disco(g,'#f88038',X+4,y+24,2+(1-c/.6)*5|0);disco(g,'#ffe890',X+4,y+24,1+(1-c/.6)*2|0)}}
  for(const p of G.polvere){g.fillStyle=p.c;g.fillRect(p.x-cam|0,Y(p.y),2,2)}
  const c0=G.comp[0]||[G.x-14,G.y];g.drawImage(compagni[P.prof.comp],Math.round(c0[0]-cam-13),Y(c0[1]+24)+(Math.sin(tempo*6)*2|0));
- if(!(G.inv>0&&(tempo*14|0)%2)&&modo!=='caduto'){const q=!G.terra?3:modo==='corsa'?[0,1,2,1][(tempo*11|0)%4]:1;g.drawImage(eroi[P.prof.eroe][q],Math.round(G.x-cam)-9,Y(G.y)-16);
+ if(!(G.inv>0&&(tempo*14|0)%2)&&modo!=='caduto'){const q=!G.terra?3:modo==='corsa'?[0,1,2,1][(tempo*11|0)%4]:1;g.drawImage(figura(P.prof.eroe)[q],Math.round(G.x-cam)-9,Y(G.y)-16);
   if(!G.terra&&P.prof.dono==='sviluppatore'&&G.salti===2){g.fillStyle='#f88038';g.fillRect(Math.round(G.x-cam)-13,Y(G.y)-10,5,2);g.fillRect(Math.round(G.x-cam)-15,Y(G.y)-12,5,2)}}
  if(G.lampo>0){g.fillStyle=`rgba(255,240,200,${Math.min(.5,G.lampo)})`;g.fillRect(0,0,vw,vh)}
  g.setTransform(1,0,0,1,0,0);
@@ -377,12 +388,12 @@ function disegna(){
 
 /* ================= Pannelli ================= */
 function pannello(h,fuoco=true){$('#avviso').style.display='none';const p=$('#pannello');p.hidden=false;p.innerHTML=h;p.scrollTop=0;if(fuoco)(p.querySelector('.primo')||p.querySelector('button')||p).focus({preventScroll:true})}
-function domanda(fuoco){const n=risposte.length,d=n===3?META[risposte[2]]:DOMANDE[n];modo='menu';G=null;
- pannello(`${n?`<p class="dim">${L('Domanda','Question')} ${n+1} ${L('di','of')} 4</p>`:`<h2>${L('La corsa di Giovanni',"Giovanni's Run")}</h2><p class="dim">${L('"Quattro domande, viandante. Dalle risposte nascerà chi correrà per te."','"Four questions, traveller. Your answers will shape the one who runs for you."')}</p>`}<p class="dom">${T_(d.q)}</p><div class="scelte">${d.r.map(([t],i)=>`<button type="button" data-r="${i}">${T_(t)}</button>`).join('')}</div>${n?`<div class="fila"><button type="button" data-a="indietro">${L('Torna alla domanda prima','Back to the previous question')}</button></div>`:''}`,fuoco)}
+function domanda(fuoco){const n=risposte.length,d=n===3?META[risposte[2]]:DOMANDE[n];modo='menu';G=null;guardaData();
+ pannello(`${n?`<p class="dim">${L('Domanda','Question')} ${n+1} ${L('di','of')} 4</p>`:`<h2>${L('La corsa di Giovanni',"Giovanni's Run")}</h2><p class="dim">${L('"Quattro domande, viandante. Dalle risposte nascerà chi correrà per te."','"Four questions, traveller. Your answers will shape the one who runs for you."')}</p>${festa?`<p class="oro">${T_(festa.augurio)}</p>`:''}`}<p class="dom">${T_(d.q)}</p><div class="scelte">${d.r.map(([t],i)=>`<button type="button" data-r="${i}">${T_(t)}</button>`).join('')}</div>${n?`<div class="fila"><button type="button" data-a="indietro">${L('Torna alla domanda prima','Back to the previous question')}</button></div>`:''}`,fuoco)}
 const tastoLivelli=()=>P.max>1?`<button type="button" data-a="livelli">${L('Scegli il livello','Choose a level')}</button>`:'';
-function profilo(){const p=P.prof,D=DONI[p.dono];modo='menu';G=null;
+function profilo(){guardaData();const p=P.prof,D=DONI[p.dono];modo='menu';G=null;
  const voce=(im,a,b)=>`<li><img src="${url(im)}" alt=""><span><small>${a}</small>${b}</span></li>`;
- pannello(`<div class="eroe"><img src="${url(eroi[p.eroe][1])}" alt=""><div><h2>${T_(CLASSI[p.eroe].n)}</h2><p>${T_(CLASSI[p.eroe].d)}</p></div></div>
+ pannello(`<div class="eroe"><img src="${url(figura(p.eroe)[1])}" alt=""><div><h2>${T_(CLASSI[p.eroe].n)}</h2><p>${festa?`<span class="oro">${T_(festa.augurio)}</span> ${L('Costume di oggi','Costume of the day')}: ${T_(COSTUMI[festa.costume][2])}.`:T_(CLASSI[p.eroe].d)}</p></div></div>
  <ul class="dote">${voce(compagni[p.comp],L('Ti accompagna','At your side'),T_(COMP[p.comp][1]))}${voce(sprite(D[2]),T_(D[1]),T_(D[0]))}${voce(mostri[REGNI[regnoAttuale()].mob[0]],L('Attraversi','You cross'),nomeRegno())}${voce(reliquie[reliquia(P.liv)],L('Cerchi','You seek'),T_(INC[reliquia(P.liv)].nome))}</ul>
  <p>${DITO?L('Tocca lo schermo per saltare, tieni premuto','Tap the screen to jump, hold'):L('Premi spazio o clicca per saltare, tieni premuto','Press space or click to jump, hold')} ${L('per salire più in alto. Colpisci i blocchi da sotto e salta in testa ai nemici.','to go higher. Hit blocks from below and land on your enemies.')}</p>
  <div class="fila"><button type="button" class="primo" data-a="corri">${P.liv>1?L('Gioca il livello ','Play level ')+P.liv:L('Corri','Run')}</button>${tastoLivelli()}<button type="button" data-a="rifai">${L('Rispondi di nuovo','Answer again')}</button></div>`)}
