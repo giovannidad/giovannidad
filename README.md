@@ -1,8 +1,8 @@
 # Ciao, sono Giovanni
 
-<a href="https://giovannidad.github.io/giovannidad/"><img src="ingresso.svg" width="100%" alt="Il dungeon di Giovanni: entra e gioca"></a>
+<a href="https://giovannidad.github.io/giovannidad/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="anteprima.png"><img src="anteprima.gif" width="100%" alt="La corsa di Giovanni: un cavaliere corre tra i castelli e affronta un drago. Clicca per giocare."></picture></a>
 
-I miei progetti sono nascosti in un [dungeon da giocare nel browser](https://giovannidad.github.io/giovannidad/). Se hai fretta, li trovi tutti qui sotto.
+I miei progetti sono le reliquie di [un platform fantasy da giocare nel browser](https://giovannidad.github.io/giovannidad/): quattro domande creano il tuo eroe, poi si corre e si salta con un tocco. Puoi anche installarlo sul telefono. Se hai fretta, li trovi qui sotto.
 
 Di giorno mi occupo di sistemi informativi e protezione dei dati nella pubblica amministrazione. Di sera scrivo software per tirare dadi. A volte le due cose si somigliano: in entrambi i casi conviene leggere bene il regolamento.
 

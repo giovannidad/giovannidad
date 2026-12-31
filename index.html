@@ -2,362 +2,442 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<title>Il dungeon di Giovanni</title>
-<meta name="claude:search" content="Un piccolo gioco di esplorazione in italiano, disegnato a penna su un foglio a quadretti. Quattro domande stabiliscono il profilo di chi gioca e i progetti da visitare per primi, poi si muove un eroe tra le stanze e si tira un dado per risolvere gli incontri. Il bottino sono progetti software open source, corsi e articoli con i relativi link. È un portfolio giocabile, un dungeon crawler nel browser.">
+<title>La corsa di Giovanni</title>
+<meta name="claude:search" content="Platform fantasy a scorrimento, con piattaforme, blocchi da colpire e nemici da schiacciare, in pixel art, in italiano, con un solo comando: un tocco per saltare, e 100 livelli a difficoltà crescente. Quattro domande creano l'eroe, il compagno, il dono, il regno e la reliquia da cercare. Si corre tra castelli, foreste, fucine e santuari, con un drago ogni cinque livelli. Le reliquie sono progetti software open source, corsi e articoli con i relativi link. È un portfolio giocabile, un endless runner a livelli.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Un dungeon a quadretti in cui il bottino sono i progetti di Giovanni D'Addabbo.">
+<meta name="description" content="Un platform fantasy in pixel art in cui le reliquie sono i progetti di Giovanni D'Addabbo.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#140c26">
+<link rel="icon" href="icone/icona-192.png"><link rel="apple-touch-icon" href="icone/icona-180.png">
 <style>
-/* Quaderno a quadretti su un banco giallo: penna blu, correzioni in rosso. Un solo tema. */
-@font-face{font-family:"Patrick Hand";src:url(fonts/patrick-hand.woff2) format("woff2");font-display:swap}
-:root{color-scheme:light;--desk:#ffc92e;--paper:#fff;--grid:#cfe1f7;--ink:#17338f;--red:#cf1f2b;--soft:#eaf2fd;--gold:#ffc92e}
+@font-face{font-family:"Jersey 15";src:url(fonts/jersey-15.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--bg:#140c26;--box:#241640;--line:#8a6cc0;--ink:#fbf0dc;--dim:#c9b8dc;--gold:#ffd070;--red:#b8304a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--desk);color:var(--ink);font:19px/1.35 "Patrick Hand","Comic Sans MS",system-ui,sans-serif;overflow-x:clip;color-scheme:light}
-h1,h2,h3,p,ul{margin:0}h1{font-size:clamp(32px,6vw,46px);line-height:1.05;font-weight:400}h2{font-size:28px;line-height:1.1;font-weight:400}
-a{color:var(--ink)}
-button,.btn{font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:12px 9px 13px 8px;min-height:46px;padding:6px 14px;cursor:pointer;text-align:left;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
-button:hover,.btn:hover{background:var(--soft)}.primary{background:var(--ink)!important;color:#fff!important}.primary:hover{background:#0f246b!important}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:23px/1.2 "Jersey 15",ui-monospace,monospace;font-variant-ligatures:none;overflow-x:clip;color-scheme:dark}
+h1,h2,p,ul{margin:0}h1,h2{font-weight:400;line-height:1.1;color:var(--gold)}h2{font-size:35px}a{color:var(--ink)}
+button,.btn{font:inherit;color:var(--ink);background:#3a2560;border:0;min-height:48px;padding:8px 14px;cursor:pointer;text-align:left;text-decoration:none;display:inline-flex;align-items:center;box-shadow:inset 0 -4px 0 #22143c,inset 0 3px 0 #5c4090;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button:active,.btn:active{box-shadow:inset 0 4px 0 #22143c}
+@media(hover:hover){button:hover,.btn:hover{background:#4c3280}.primo:hover{background:#d03c58}}
+.primo{background:var(--red);box-shadow:inset 0 -4px 0 #741c34,inset 0 3px 0 #e8607a}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+img{image-rendering:pixelated}
+#gioco{position:relative;height:100vh;height:100svh;min-height:420px;overflow:hidden}
+#tela{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}
+.corre #tela{touch-action:none}
+#alto{position:absolute;right:8px;top:8px;display:flex;gap:8px;z-index:2}#alto button,#alto a{min-height:44px;padding:4px 12px;font-size:21px}#pausa{display:none}.corre #pausa{display:inline-flex}
+#avviso{position:absolute;left:0;right:0;top:104px;margin:auto;width:fit-content;max-width:calc(100% - 24px);background:#140c26e6;padding:10px 16px;text-align:center;box-shadow:0 0 0 3px var(--gold);display:none;pointer-events:none}#avviso b{display:block;font-weight:400;color:var(--gold);font-size:28px}
+#pannello{position:absolute;left:12px;right:12px;bottom:14px;margin:auto;max-width:600px;max-height:calc(100% - 76px);overflow-y:auto;background:var(--box);padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 0 4px #140c26,0 0 0 7px var(--line);outline:none}
+#pannello[hidden]{display:none}.scelte{display:flex;flex-direction:column;gap:9px}.fila{display:flex;flex-wrap:wrap;gap:9px}.fila>*{flex:1 1 auto;justify-content:center}.dom{font-size:27px;line-height:1.1}.dim{color:var(--dim)}
+.dote{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dote li{display:flex;gap:9px;align-items:center;background:#1a1030;padding:8px;font-size:20px;line-height:1.05;overflow-wrap:anywhere}.dote img{width:36px;height:36px;object-fit:contain;flex:none}.dote small{display:block;font-size:18px;color:var(--dim)}
+.eroe{display:flex;gap:14px;align-items:center}.eroe img{width:80px;height:80px;flex:none;background:#1a1030}
+.oro{font-weight:400;color:var(--gold)}.griglia{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.griglia button{justify-content:center;padding:4px;min-height:44px}.griglia .dr{color:var(--gold)}.griglia button:disabled{opacity:.35;cursor:default}
+@media(min-width:900px){#pannello{left:auto;right:5vw;bottom:auto;top:50%;transform:translateY(-50%);width:44vw}}
+@media(max-width:380px){.dote li{padding:6px;gap:7px;font-size:18px}.dote img{width:30px;height:30px}}
+@media(max-height:640px){#pannello{padding:10px 12px;gap:8px}.dom{font-size:24px}h2{font-size:29px}body{font-size:21px}button,.btn{min-height:44px;padding:5px 12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<section id="gioco" aria-label="Gioco">
+  <canvas id="tela" tabindex="0" role="application" aria-label="La corsa di Giovanni. Tocca lo schermo o premi spazio per saltare."></canvas>
+  <div id="alto"><button id="pausa" type="button">Pausa</button><a class="btn" href="#progetti">Progetti</a></div>
+  <div id="avviso" role="status"></div>
+  <div id="pannello" tabindex="-1"></div>
+</section>
 <style>
-header{max-width:1180px;margin:auto;padding:18px 16px 12px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
-header h1{flex:1 1 280px}header nav{display:flex;flex-wrap:wrap;gap:8px}
-main{max-width:1180px;margin:auto;padding:0 16px 32px}
-.quaderno{background:var(--paper);border-radius:6px;box-shadow:0 10px 0 #d99f00;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
-.foglio{border-right:2px solid #f0a5aa;position:relative}
-#mappa{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer;border-radius:6px 0 0 6px}
-#lato{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
-#stato{display:flex;flex-wrap:wrap;gap:4px 18px;border-bottom:2px solid var(--grid);padding-bottom:8px}
-#stato svg{width:20px;height:20px;vertical-align:-3px}
-#scena{display:flex;flex-direction:column;gap:12px;min-height:270px;outline:none}
-.testa{display:flex;gap:14px;align-items:center}.testa svg{width:96px;height:96px;flex:none}
-.azioni{display:flex;flex-direction:column;gap:8px}.azioni small{font-size:16px}
-.fila{display:flex;flex-wrap:wrap;gap:8px}
-.dado{display:flex;align-items:center;gap:12px;min-height:58px}.dado svg{width:56px;height:56px;flex:none}
-.gira svg{animation:gira .16s linear infinite}@keyframes gira{50%{transform:rotate(14deg) translateY(-5px)}}
-.rosso{color:var(--red);font-weight:400}.rotta{list-style:none;padding:0;display:grid;gap:6px}.rotta li{display:flex;gap:10px;align-items:center}.rotta svg{width:36px;height:36px;flex:none}
-@media(max-width:800px){.quaderno{grid-template-columns:minmax(0,1fr)}.foglio{border-right:0;border-bottom:2px solid #f0a5aa}#mappa{border-radius:6px 6px 0 0}#lato{padding:14px 14px 18px}main{padding-inline:8px}header{padding:12px 12px 8px}header h1{font-size:30px}}
-</style>
-<header>
-  <h1>Il dungeon di Giovanni</h1>
-  <nav><a class="btn" href="#progetti">Salta il dungeon</a><button id="ricomincia" type="button">Ricomincia</button></nav>
-</header>
-<main>
-  <section class="quaderno" aria-label="Gioco">
-    <div class="foglio"><svg id="mappa" viewBox="0 0 600 560" role="application" tabindex="0" aria-label="Mappa del dungeon. Usa le frecce per muoverti, oppure tocca una casella."></svg></div>
-    <div id="lato"><div id="stato"></div><div id="scena" tabindex="-1" aria-live="polite"></div></div>
-  </section>
-</main>
-
-<style>
-#progetti{background:var(--ink);color:#fff;padding:36px max(16px,calc((100vw - 1148px)/2)) 44px}
-#progetti a{color:#fff}#progetti h2{margin-bottom:6px}#progetti>p{max-width:62ch}
-#elenco{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 32px;list-style:none;padding:0;margin-top:18px}
-#elenco li{display:flex;gap:12px;padding:12px 0;border-top:1px solid #6f85cc}
-#elenco svg{width:46px;height:46px;flex:none;background:#fff;border-radius:8px}
-#elenco b{font-weight:400;font-size:21px}#elenco p{font-size:17px}
-footer{padding:20px max(16px,calc((100vw - 1148px)/2)) 32px;font-size:17px}
+#progetti{background:#2c1238;padding:40px max(16px,calc((100vw - 1140px)/2)) 48px}#progetti h1{font-size:clamp(40px,7vw,56px);margin-bottom:8px}#progetti>p{max-width:62ch;margin:0 0 16px}#progetti .fila{max-width:640px}#comeinst{margin-top:14px!important}
+#elenco{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 36px;list-style:none;padding:0;margin:22px 0}
+#elenco li{display:flex;gap:14px;padding:16px 0;border-top:3px solid #54306a}#elenco img{width:52px;height:52px;flex:none;background:#1a1030;padding:5px}#elenco b{font-weight:400;font-size:29px;color:var(--gold)}#elenco p{font-size:22px}#elenco em{font-style:normal;color:#8ce0c0;font-size:20px}
+#progetti h2{margin:8px 0 12px}footer{padding:18px max(16px,calc((100vw - 1140px)/2)) 30px;font-size:20px;color:var(--dim)}
 </style>
 <section id="progetti">
-  <h2>Tutto il bottino, senza combattere</h2>
+  <h1>Le reliquie di Giovanni</h1>
   <p>Giovanni D'Addabbo si occupa di sistemi informativi e protezione dei dati nella pubblica amministrazione. Nel tempo libero scrive app Android e strumenti per giochi di ruolo.</p>
+  <div class="fila"><a class="btn primo" href="#gioco" id="torna">Torna al gioco</a><button type="button" id="installa" hidden>Installa il gioco</button></div><p id="comeinst" hidden>Per installarlo su iPhone o iPad: apri il menu Condividi di Safari e scegli "Aggiungi alla schermata Home".</p>
   <ul id="elenco"></ul>
+  <h2>Lascia un messaggio</h2>
+  <div class="fila" id="inviti"></div>
 </section>
-<footer>
-  <p><a href="https://github.com/giovannidad">github.com/giovannidad</a>, <a href="https://www.giovannidaddabbo.com">giovannidaddabbo.com</a>. I progetti sui giochi sono amatoriali e non ufficiali. Il gioco salva la partita solo in questo browser. Carattere: Patrick Hand, licenza SIL OFL 1.1.</p>
-</footer>
+<footer><p><a href="https://github.com/giovannidad">github.com/giovannidad</a>, <a href="https://www.giovannidaddabbo.com">giovannidaddabbo.com</a>. I progetti sui giochi sono amatoriali e non ufficiali. Le risposte e i progressi restano in questo browser. Carattere: Jersey 15, licenza SIL OFL 1.1.</p></footer>
 
 <script>
 {
-const $=s=>document.querySelector(s), GH='https://github.com/giovannidad/', C=40;
-const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=s=>document.querySelector(s), GH='https://github.com/giovannidad/';
+const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches, DITO=matchMedia('(pointer:coarse)').matches;
 
-/* ---------- Mappa ---------- */
-// # roccia, + porta, ? porta segreta, lettere = stanze
-const M=[
-'###############',
-'#LLLL#DDDDD#XX#',
-'#LLLL#DDDDD#XX#',
-'#LLLL#DDDDD#XX#',
-'##+####+####?##',
-'#OOOO##C##TTTT#',
-'#OOOO##C##TTTT#',
-'#OOOO+CCC+TTTT#',
-'#OOOO##C##TTTT#',
-'#######+#######',
-'#GGGGG#IIIIIII#',
-'#GGGGG+IIIIIII#',
-'#GGGGG#IIIIIII#',
-'###############'];
-const STANZE={ // nome e posizione dell'etichetta (in caselle)
- L:['Biblioteca',3,.55],D:['Tana del drago',8.5,.55],X:['Segreta',13,.55],
- O:['Officina',3,9.6],T:['Taverna',12,9.6],G:['Sala del Consiglio',3.5,13.6],I:['Ingresso',10.5,13.6]};
-const at=(x,y)=>(M[y]||'')[x]||'#';
+/* ================= Pixel art ================= */
+const PAL={k:'#1a1024',s:'#f0bc94',S:'#b87858',w:'#fbf4e4',W:'#c8bcc8',g:'#ffc848',G:'#b87820',r:'#d03850',R:'#841c3c',b:'#5888d8',B:'#2c4888',p:'#9058c8',P:'#542c88',t:'#50b8a0',T:'#286858',n:'#a06838',N:'#5c3420',m:'#b8c0d0',M:'#707890',o:'#f88038',y:'#ffe890',c:'#98f0f0',d:'#382448',e:'#80c850',E:'#48803c'};
+const tela0=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const sprite=(righe,cambio={})=>{const w=Math.max(...righe.map(r=>r.length)),c=tela0(w,righe.length),x=c.getContext('2d');
+ righe.forEach((r,j)=>[...r].forEach((k,i)=>{const col=PAL[cambio[k]||k];if(col){x.fillStyle=col;x.fillRect(i,j,1,1)}}));return c};
+const EROI={
+ dirigente:[["......rrr","....rrrkkkk","...rrkmmmmmk","...rkmmwmmmk","....kmmkkkkk","....kmmskskk","....kMmssssk","..kkkkmmmmk..c","krrrkgmmmmgk.w","krrrkmmggmmk.w","kRrrkmmggmmkkw","kRrrkMmmmmMssg","kRRk.kMMMMk..n"],'M'],
+ sviluppatore:[[".......kk","......kpPk",".....kppPk","....kpppPPk","..kkggggggkkk",".kPPPPPPPPPPPk.c","....ksksksk..cwc","....kwwwwwk...n","...kpwwwwwk...n","..kppppwwpkkk.n","..kpPpppppppssn","..kpPppppPkkk.n","...kPpppPPk...n"],'P'],
+ contributore:[["....ggggg","","....kkkkkk","...kwwggwwk","...kwsssssk","...kwsksksk","...kwsssssk","....kwwwwk..kk","..kkwwggwwkkmmk","..kwwggggwwkmmk","..kWwwggwwssnk","..kWwwggwwWk.n","...kWwggwWk..n"],'W'],
+ giocatore:[["","....kkkkk","...keeeeek","..keeEEEEEk","..keEkssssk","..keEsksksk","..kEEsssssk.k","...kkeeeek.knk","..kekeeeek.k.n","..kekeeggekssn","..kEkeeeek.k.n","..kkEeeeek.knk","...kEEeEEk..k"],'N']};
+const GAMBE=[[".....kXk.kXk","....kXk...kXk","....kk.....kk"],["......kXXk","......kXXk","......kkkk"],["......kXkXk",".....kXkkXk",".....kk..kk"],[".....kXXkXk",".....kkkkXk","........kk"]];
+const eroi={};for(const k in EROI)eroi[k]=GAMBE.map(g=>sprite([...EROI[k][0],...g],{X:EROI[k][1]}));
+const MOSTRI={
+ slime:["....kkkkkk","..kkeeeeeekk",".keeeweeeweek",".keeekeeekeek","keeeeeeeeeeeek","keEeeeeeeeeEek","kEEEeeeeEEEEEk",".kkkkkkkkkkkk"],
+ osso:["...kkkkkk","..kwwwwwwk","..kwkwwkwk","..kwwkkwwk","...kwwwwk","....kwwk","..kkwwwwkk",".kWkwkkwkWk",".kWkwwwwkWk",".kWkkwwkkWk","..k.kwwk.k","...kwkkwk","...kwk.kwk","..kwk..kwk","..kwwk.kwwk"],
+ spettro:["...kkkkkk","..kccccccck",".kccwwwwcck",".kcwkwwkwck",".kcwkwwkwck",".kcwwwwwwck",".kcwwkkwwck","kccwwwwwwcck","kcccccccccck","kccccccccck","kckcckkcckck",".k.kk..kk.k"],
+ pip0:["k..........k","Pk.kk..kk.kP","PPkppkkppkPP","PPpprpprppPP","kPppppppppPk",".k.kppppk.k","....kppk"],
+ pip1:["","...kk..kk","..kppkkppk",".kpprpprppk","kPppppppppPk","PPkppppppkPP","Pk..kppk..kP"],
+ custode:["......kkkk",".....kddddk","....kddkkddk","....kdkgkgkdk","....kdkkkkkdk","....kddwwddk","...kdddwwdddk","..kddddwwddddk","..kdddddddddkg","..kdkddddddkgyg","..kdkddddddk.g","..kdkddddddk","..kddddddddk",".kddddddddddk",".kddddddddddk",".kkkkkkkkkkkk"]};
+const mostri={slime:sprite(MOSTRI.slime),lava:sprite(MOSTRI.slime,{e:'o',E:'r'}),osso:sprite(MOSTRI.osso),spettro:sprite(MOSTRI.spettro),pip0:sprite(MOSTRI.pip0),pip1:sprite(MOSTRI.pip1),custode:sprite(MOSTRI.custode)};
+const COMP={
+ dirigente:[[".kk..kk","kNNkkNNk","kNywwyNk","kNkwwkNk","kNNggNNk","kNwwwwNk",".kNwwNk","..kkkk"],"Il gufo messaggero"],
+ giocatore:[["..kkkk",".kwwwwk","kwrwwrwk","kwwwwwwk","kwwrrwwk","kwrwwrwk",".kWWWWk","..kkkk"],"Il dado incantato"],
+ sviluppatore:[["c.kkkk.c","cckttkcc","cktttttk","ktwttwtk","ktkttktk","kttttttk",".kTTTTk","..kkkk"],"Il folletto del silenzio"]};
+const compagni={};for(const k in COMP)compagni[k]=sprite(COMP[k][0]);
+const cuore=sprite([".kk.kk","krrkrrk","krwrrrk","krrrrrk",".krrrk","..krk","...k"]),cuoreV=sprite([".kk.kk","kddkddk","kdddddk","kdddddk",".kdddk","..kdk","...k"]);
+const gemma=[sprite(["..kk",".kcck","kcwcbk","kccbbk",".kbbk","..kk"]),sprite(["..kk","..ck",".kwck",".kcbk","..bk","..kk"])];
+const DONI={
+ dirigente:["Lo scudo d'avorio",'Un cuore in più',["kkkkkkkkkk","kwwwggwwwk","kwwwggwwWk","kggggggggk","kwwwggwwWk","kwwwggwWWk",".kwwggwWk","..kwggWk","...kggk","....kk"]],
+ sviluppatore:['Le ali di rame','Un secondo salto in aria',["ok......ko","ook....koo","ooookkoooo","oGoookooGo",".oGoooooo",".ooGooGoo","..oookoo","...ok.ko"]],
+ giocatore:['La piuma del corvo','Cadi più lentamente',[".......kkk","......kbbk",".....kbwbk","....kbwbbk","...kbwbbk","..kbwbbk","..kwbbk",".kwkkk","kwk","kk"]]};
+// Reliquie: una per progetto
+const REL={
+ dash:["..kkkkkk",".kmmmmmmk","kmkkkkkkMk","kmkekokkMk","kmkkkkkkMk","kmkekekkMk","kmkkkkkkMk",".kMMMMMMk","..kkkkkk"],
+ corsi:[".kkkkkkkk","kwwwwwwwwk","kGkwwwwkGk",".kwnnnnwk",".kwwwwwwk",".kwnnnnwk","kGkwwwwkGk","kwwwwwrwwk",".kkkkkrkk"],
+ nonna:["...kkkk","..kggggk",".kgbbbbgk",".gbcwbbbg",".gbwbbbbg",".gbbbbbbg",".kgbbbbgk","..kggggk","...knnk","...knnk"],
+ bey:["....kk","...kmmk","k..kmwk..k","kmmkmmkmmk",".kmwogmwk",".kMMggMMk","kMMkMMkMMk","k..kMMk..k","...kMMk","....kk"],
+ pet:["...kkkk","..k....k","..kkkkkk",".kNNNNNNk",".kyooooyk",".kokookok",".kooyyook",".kyooooyk",".kNNNNNNk","..kkkkkk"],
+ spam:[".kkkkkkkk","kwwwwwwwWk","kwkkwwkkWk","kwkkwwkkWk","kwwwwwwwWk","kwwkkkkwWk",".kwkrrkWk",".kwwkkwWk","..kwwWWk","...kkkk"],
+ '4ad':["kkkkkkkkkk","kgrrrrrrGk","kgrrwrrrGk",".kgrrrrGk",".kgrrrrGk","..kggGGk","...kgGk","....gG","...kgGk","..kkkkkk"],
+ mappe:["kkk.kkkkk","kwwkwwwkwk","kwrkwwwkwk","kwwrwewkwk","kwwkrwwkwk","kwewkrrkwk","kwwkwwwrwk","kwwkwwrkrk","kkk.kkkkk"],
+ pg:["....rrr","...krrrrk","..kmmmmrk",".kmmwmmMk",".kmmmmmMk",".kkkmkkkk",".kmmmkMMk",".kmkmkMMk","..kmmkMk","...kkkk"],
+ note:["kkkkkkkkk","kPpppppPwk","kPgpppgPwk","kPpwwwpPwk","kPwwkwwPwk","kPpwwwpPwk","kPgpppgPwk","kPpppppPwk","kkkkkkkkwk",".kwwwwwwwk"],
+ scacchi:["y...y...y","kk.kkk.kk","kbkkbkkbk","kbbbbbbBk",".kbbbbBk","..kbbBk","..kbbBk",".kbbbbBk","kbbbbbBBk","kkkkkkkkk"]};
+const reliquie={};for(const k in REL)reliquie[k]=sprite(REL[k]);
+const url=c=>{const q=Math.max(c.width,c.height),n=tela0(q,q);n.getContext('2d').drawImage(c,(q-c.width)>>1,(q-c.height)>>1);return n.toDataURL()};
+const poli=(x,col,p)=>{ // poligono pieno senza sfumature ai bordi
+ x.fillStyle=col;const ys=p.map(q=>q[1]);for(let y=Math.floor(Math.min(...ys));y<=Math.max(...ys);y++){const t=[];p.forEach(([a,b],i)=>{const [c,d]=p[(i+1)%p.length];if((b<=y&&d>y)||(d<=y&&b>y))t.push(a+(y-b)/(d-b)*(c-a))});t.sort((a,b)=>a-b);for(let i=0;i+1<t.length;i+=2)x.fillRect(Math.round(t[i]),y,Math.max(1,Math.round(t[i+1])-Math.round(t[i])),1)}};
+const disco=(x,col,cx,cy,r)=>{x.fillStyle=col;for(let y=-r;y<=r;y++){const w=Math.round(Math.sqrt(r*r-y*y));x.fillRect(cx-w,cy+y,w*2+1,1)}};
+const contorno=c=>{const n=tela0(c.width+2,c.height+2),x=n.getContext('2d'),s=tela0(c.width,c.height),y=s.getContext('2d');y.drawImage(c,0,0);y.globalCompositeOperation='source-in';y.fillStyle='#1a1024';y.fillRect(0,0,c.width,c.height);for(const [a,b] of [[0,1],[2,1],[1,0],[1,2]])x.drawImage(s,a,b);x.drawImage(c,1,1);return n};
+const DRAGHI=[['#c83a48','#8a2040','#5a1434','#f0a860'],['#4890c8','#285890','#1c3060','#c8f0f8'],['#58a048','#30683c','#1c4030','#e8e090'],['#7850a8','#48306c','#281844','#e898b8'],['#f0b838','#b07820','#704818','#fff0b8']];
+const drago=i=>drago[i]||=[0,1].map(f=>{const c=tela0(96,66),x=c.getContext('2d'),[A,B,C,O]=DRAGHI[i];
+ poli(x,C,f?[[50,34],[60,24],[80,22],[94,34],[80,34],[78,44],[66,38]]:[[50,32],[58,0],[66,12],[74,4],[78,16],[90,14],[84,28],[66,36]]);
+ poli(x,B,[[56,36],[72,44],[86,40],[95,28],[93,44],[80,54],[62,54],[50,48]]);poli(x,O,[[95,28],[90,24],[95,20]]);
+ poli(x,A,[[34,30],[46,26],[60,30],[68,40],[62,52],[46,56],[34,50],[28,40]]);poli(x,O,[[32,36],[38,40],[42,52],[52,55],[44,58],[33,52],[28,42]]);
+ poli(x,A,[[30,40],[26,28],[20,20],[24,12],[36,16],[42,26],[46,34]]);poli(x,O,[[28,38],[23,26],[18,21],[24,20],[30,30],[33,40]]);
+ poli(x,A,[[34,10],[24,7],[12,12],[2,17],[3,22],[14,22],[28,22],[36,18]]);poli(x,B,[[14,21],[5,26],[8,29],[20,27],[30,21]]);
+ poli(x,'#fbf4e4',[[33,11],[44,1],[37,14]]);poli(x,'#c8bcc8',[[30,9],[36,0],[33,11]]);x.fillStyle='#ffe890';x.fillRect(18,13,4,3);x.fillStyle='#1a1024';x.fillRect(18,13,2,3);x.fillRect(5,17,2,1);x.fillStyle='#fbf4e4';for(const t of [5,9,13,17])x.fillRect(t,22,2,2);
+ poli(x,B,[[42,50],[50,50],[50,60],[56,63],[40,63],[43,60]]);poli(x,C,[[56,48],[64,48],[63,58],[68,62],[54,62],[57,58]]);
+ poli(x,B,f?[[40,34],[50,26],[72,28],[86,42],[72,40],[68,52],[58,44],[48,46]]:[[40,34],[46,4],[54,16],[62,8],[66,20],[78,18],[72,32],[56,40]]);poli(x,O,f?[[44,34],[52,30],[66,32],[56,40]]:[[43,32],[48,12],[53,22],[58,18],[56,34]]);return contorno(c)});
 
-/* ---------- Disegni, 40x40 ---------- */
-const occhi=(x,y,d=7)=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#fff"/><circle cx="${x+d}" cy="${y}" r="2.6" fill="#fff"/><circle cx="${x+.6}" cy="${y+.4}" r="1" fill="#17338f"/><circle cx="${x+d+.6}" cy="${y+.4}" r="1" fill="#17338f"/>`;
-const corpo=c=>`<path d="M11 37c0-10 3-15 9-15s9 5 9 15z" fill="${c}"/><circle cx="20" cy="15" r="7.5" fill="#ffe3cb"/><path d="M17 15v1M23 15v1M17.5 19q2.500 1.800 5 0" fill="none"/>`;
-const D={
- dirigente:corpo('#8fb2f0')+'<path d="M20 23l-2 3 2 8 2-8z" fill="#cf1f2b"/><path d="M12.500 13q1-7 8-7t7 7q-4-3-7-3t-8 3z" fill="#8a94a8"/><path d="M28 29h8v7h-8zM30.500 29v-2h3v2" fill="#c98a4b"/>',
- sviluppatore:corpo('#4b4f63')+'<path d="M12 13q0-8 8-8t8 8l-3-2-2 1-3-2-3 2-2-1z" fill="#7a4a2a"/><path d="M14.500 13.500h4.500v3h-4.500zM21 13.500h4.500v3H21z" fill="#dff0ff"/><path d="M12 29h16l2 7H10z" fill="#cfd6e4"/>',
- giocatore:corpo('#a06bd0')+'<path d="M10 11h20L22 1q-2 4-7 10z" fill="#a06bd0"/><path d="M9 11.500h22" /><path d="M33 12v25" stroke-width="2.400"/><path d="M33 6l4 4-4 4-4-4z" fill="#ffc92e"/>',
- custode:corpo('#3f9f8d')+'<path d="M12 14q0-9 8-9t8 9q-2-5-8-5t-8 5z" fill="#4a3527"/><path d="M15 19q5 6 10 0l-1 4q-4 3-8 0z" fill="#4a3527"/><circle cx="31" cy="30" r="4" fill="#ffc92e"/><path d="M31 34v4M31 36.500h2.500"/>',
- faldone:'<path d="M6 12l5-5h22v25l-5 5H6z" fill="#d9a066"/><path d="M6 12h22v25M28 12l5-5" fill="none"/><path d="M9 9.500h20M10.500 8h20" stroke="#fff"/><path d="M17 12v25" stroke="#cf1f2b" stroke-width="2.400"/>'+occhi(11,20,11)+'<path d="M10 30l3-2 3 2 3-2 3 2 3-2" fill="none"/>',
- comma:'<path d="M27 9q-3-5-9-4t-5 7 9 8 6 9-9 6-6-5" fill="none" stroke="#17338f" stroke-width="8"/><path d="M27 9q-3-5-9-4t-5 7 9 8 6 9-9 6-6-5" fill="none" stroke="#7fc4ef" stroke-width="4.500"/><circle cx="20" cy="20" r="6.500" fill="#7fc4ef"/>'+occhi(17,19,6)+'<path d="M18 23.500h4"/>',
- telefono:'<path d="M6 17q-2-9 14-9t14 9l-7 1-1-4H14l-1 4z" fill="#cf1f2b"/><path d="M12 18h16l5 17H7z" fill="#e8505b"/>'+occhi(16,23,8)+'<path d="M14 30l3 2 3-2 3 2 3-2" fill="none"/><path d="M3 7l2 3M9 2l1 4M37 7l-2 3M31 2l-1 4"/>',
- smartphone:'<path d="M11 4h18q2 0 2 2v28q0 2-2 2H11q-2 0-2-2V6q0-2 2-2z" fill="#4b4f63"/><path d="M12 8h16v23H12z" fill="#dff0ff"/>'+occhi(16,14,8)+'<path d="M16 21q4-3 8 0" fill="none"/><path d="M14 25h3M19 25h2M23 25h3M14 28h2M18 28h4M24 28h2" stroke-width="1"/>',
- trottola:'<path d="M20 38l-4-9h8z" fill="#cfd6e4"/><path d="M3 21l8-7h18l8 7-8 7H11z" fill="#3f9f8d"/><path d="M11 14l3 14M29 14l-3 14" /><path d="M14 14q0-6 6-6t6 6z" fill="#ffc92e"/>'+occhi(16.500,20,7)+'<path d="M2 12q4-6 9-8M38 31q-3 4-7 6" fill="none"/>',
- pet:'<path d="M2 27h36v10H2z" fill="#4b4f63"/><path d="M5 30h5v4H5zM30 30h5v4h-5z" fill="#cfd6e4"/><path d="M10 27q-2-17 10-17t10 17z" fill="#f58ab0"/><path d="M11 15q1-9 9-9t9 9z" fill="#ffc92e"/><path d="M8 15h24"/>'+occhi(16.500,20,7)+'<path d="M18 24.500h4"/>',
- oste:corpo('#c98a4b')+'<path d="M15 25h10v12H15z" fill="#fff"/><path d="M14 18q6-3 12 0l-1 4q-5 3-10 0z" fill="#e07b39"/><path d="M28 24h7v9h-7zM35 26h3v5h-3" fill="#ffc92e"/><path d="M27 24q1-4 4-2 4-2 5 2z" fill="#fff"/>',
- cartografo:corpo('#6aa35a')+'<path d="M9 11h22l-4-7H13z" fill="#6aa35a"/><path d="M9 25l7 2 8-2 7 2v10l-7-2-8 2-7-2z" fill="#fff"/><path d="M12 30l4 2 4-3 6 3M25 28l3 3M28 28l-3 3" fill="none" stroke="#cf1f2b"/>',
- scheda:'<path d="M12 6l19-3 4 28-19 4z" fill="#cfe1f7"/><path d="M6 8h20v29H6z" fill="#fff"/><path d="M9 12h9M9 28h14M9 31h14M9 34h8"/>'+occhi(12,19,8)+'<circle cx="16" cy="24.500" r="2" fill="#cf1f2b"/>',
- libro:'<path d="M20 11Q12 5 3 8v25q9-3 17 3 8-6 17-3V8q-9-3-17 3z" fill="#fff"/><path d="M20 11v25"/><path d="M6 27q6-1 11 2M34 27q-6-1-11 2M6 23q6-1 11 2M34 23q-6-1-11 2" fill="none" stroke-width="1"/>'+occhi(12,16,16)+'<path d="M8 13l6-2M32 13l-6-2"/>',
- pedone:'<path d="M9 37h22l-3-6H12z" fill="#fff"/><path d="M14 31q4-5 3-12h6q-1 7 3 12z" fill="#fff"/><circle cx="20" cy="12" r="8" fill="#fff"/>'+occhi(16.500,11,7)+'<path d="M14 6q6-6 12 0" fill="none"/><path d="M17 16q3 2 6 0" fill="none"/>',
- drago:'<path d="M8 20L1 9l11 5zM32 20l7-11-11 5z" fill="#cf1f2b"/><path d="M9 37q-3-15 4-23l1-8 5 5h2l5-5 1 8q7 8 4 23z" fill="#3f9f8d"/><path d="M14 37q-1-9 6-11 7 2 6 11z" fill="#d9f0c8"/>'+occhi(16,16,8)+'<path d="M15 22h10l-2 3-1.500-2-1.500 2-1.500-2-1.500 2z" fill="#fff"/><path d="M15 31h10M14.500 34h11" />',
- tesoro:'<path d="M5 19h30v17H5z" fill="#c98a4b"/><path d="M5 19q0-11 15-11t15 11z" fill="#d9a066"/><path d="M9 19q2-5 5-2 3-6 6-1 4-5 6 1 3-2 5 2z" fill="#ffc92e"/><path d="M17 19h6v7h-6z" fill="#ffc92e"/><path d="M20 21.500v2M11 19v17M29 19v17"/>',
- cuore:'<path d="M20 35Q3 22 6 12q5-8 14 1 9-9 14-1 3 10-14 23z" fill="#cf1f2b"/>',
- sacco:'<path d="M14 11q-10 8-9 18 0 8 15 8t15-8q1-10-9-18z" fill="#d9a066"/><path d="M13 5l4 2 3-3 3 3 4-2-2 7H15z" fill="#d9a066"/><path d="M14 12h12" stroke="#cf1f2b" stroke-width="2.500"/>'
-};
-const dis=(k,e='')=>`<g ${e} fill="none" stroke="#17338f" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round">${D[k]}</g>`;
-const ico=k=>`<svg viewBox="0 0 40 40" aria-hidden="true">${dis(k)}</svg>`;
-const faccia=n=>{const p={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]}[n];
- return `<svg viewBox="0 0 40 40" role="img" aria-label="Dado: ${n}"><rect x="4" y="4" width="32" height="32" rx="7" fill="#fff" stroke="#17338f" stroke-width="2"/>${p.map(i=>`<circle cx="${11+(i-1)%3*9}" cy="${11+Math.floor((i-1)/3)*9}" r="3.200" fill="#cf1f2b"/>`).join('')}</svg>`};
-
-/* ---------- Classi e incontri ---------- */
+/* ================= Contenuti ================= */
+const INC={
+ dash:{p:'Dash4Muni',b:'Tutti i servizi di un Comune in una pagina',d:'Una pagina sola per i sistemi informativi di un Comune: stato dei servizi, notizie, avvisi via email quando qualcosa smette di rispondere.',l:[['Prova la demo','https://giovannidad.github.io/Dash4Muni/'],['Codice',GH+'Dash4Muni']]},
+ corsi:{p:'Corsi',b:'AI Act, GDPR e protocollo per chi lavora in Comune',d:'Libri, slide e test su AI Act, GDPR e protocollo informatico, pensati per chi lavora in un Comune. Tre livelli per ogni corso.',l:[['Apri i corsi',GH+'Corsi']]},
+ note:{p:"Dadd's Notes",b:'Startup, ricerca e costi del software',d:'Su Substack: storie di startup, paper di informatica spiegati e costi reali del software.',l:[['Leggi su Substack','https://giovannidad.substack.com/']]},
+ nonna:{p:'GrandmaLauncher',b:'Android a pulsanti grandi',d:'Schermata iniziale Android con pulsanti grandi e temi ad alto contrasto, per persone anziane e per chi vuole un telefono semplice.',l:[['Codice e download',GH+'GrandmaLauncher']]},
+ spam:{p:'SpamCallBlocker',b:'Ferma le chiamate moleste, senza Internet',d:"App Android che rifiuta le chiamate dall'estero e dai numeri che scegli tu. Non accede a Internet: i dati restano sul telefono.",l:[['Codice e download',GH+'SpamCallBlocker']]},
+ bey:{p:'BeyVideoAssist',b:'La sfida rivista al rallentatore',d:'App Android che registra una sfida di Beyblade e la rivede al rallentatore, fotogramma per fotogramma.',l:[['Codice e download',GH+'BeyVideoAssist']]},
+ pet:{p:'TamagochiBar',b:'Una creatura nella Touch Bar',d:'Una piccola creatura in pixel art che vive nella Touch Bar del MacBook Pro.',l:[['Guardala al lavoro',GH+'TamagochiBar']]},
+ '4ad':{p:'4AD Solo Companion',b:'Four Against Darkness in solitario',d:'Tavolo da gioco per Four Against Darkness in solitario, con mappa a matita e dadi 3D. Accetta avventure scritte da altri.',l:[['Gioca nel browser','https://giovannidad.github.io/4AD-Solo-Companion/'],['Codice',GH+'4AD-Solo-Companion']]},
+ mappe:{p:'DungeonAutoMaps',b:'Dungeon a mano o generati',d:'Editor di dungeon: disegni la mappa a mano o la generi in automatico, la guardi in 2D o in 3D isometrico e la esporti in PNG.',l:[['Codice e prova online',GH+'DungeonAutoMaps']]},
+ pg:{p:'Generatori di personaggi',b:'Eroi pronti per tre giochi',d:'App web per creare personaggi di La Leggenda dei Cinque Anelli, Cosmere e The Strange, a mano o con il caso.',l:[['Cinque Anelli','https://giovannidad.github.io/L5r-character-manager/'],['Cosmere','https://giovannidad.github.io/cosmere-pg-generator/'],['The Strange','https://giovannidad.github.io/TheStrange-Character-Creator/']]},
+ scacchi:{p:'Corso di scacchi',b:'Da Elo 700 a 1500',d:'Da Elo 700 a 1500: libro, slide e test, dalle basi al gioco con un piano.',l:[['Apri il corso',GH+'Corsi/tree/main/Scacchi%20-%20da%20Elo%20700%20a%201500']]}};
+const nuovaIssue=(r,t)=>GH+r+'/issues/new?title='+encodeURIComponent(t);
+const INVITI=[['dash','Racconta come il tuo ente controlla i servizi',nuovaIssue('Dash4Muni','Come controlliamo i servizi nel nostro ente')],['4ad',"Proponi un'avventura per 4AD",nuovaIssue('4AD-Solo-Companion','Proposta di avventura: ')],['nonna',"Suggerisci un'idea per un'app Android",nuovaIssue('GrandmaLauncher','Idea: ')],['corsi','Segnala un errore in un corso',nuovaIssue('Corsi','Correzione al corso: ')]];
 const CLASSI={
- dirigente:{n:'Dirigente',d:'Vai dritto al problema e vuoi sapere quanto costa. Sai leggere un capitolato senza piangere.',rotta:['dash','corsi','note']},
- sviluppatore:{n:'Sviluppatore',d:'Prima guardi come è fatto, poi se funziona. Sul tuo computer funzionava.',rotta:['nonna','spam','bey','pet']},
- giocatore:{n:'Giocatore di ruolo',d:'Leggi il regolamento per diletto e controlli sempre se ci sono trappole.',rotta:['4ad','mappe','pg']}};
-// Domande del Custode. La classe è quella con più punti; il motivo della visita (terza domanda) decide il percorso.
+ sviluppatore:{n:'Il Mago',d:'Scrivi formule che le macchine capiscono.',r:['nonna','spam','bey','pet']},
+ dirigente:{n:'Il Condottiero',d:"Guidi un ente o un'azienda, e sai che ogni conquista va mantenuta.",r:['dash','corsi','note']},
+ contributore:{n:'Il Chierico',d:"Metti tempo e capacità al servizio dell'opera di tutti.",r:['4ad','nonna','corsi','dash']},
+ giocatore:{n:'Il Ramingo',d:'Hai già percorso queste terre, con carta, matita e dadi.',r:['4ad','mappe','pg','scacchi']}};
+/* Le quattro risposte creano la partita:
+   1 il compagno, 2 il dono, 3 l'eroe e il suo regno, 4 la prima reliquia. */
 const DOMANDE=[
- {q:'Squilla il telefono, numero sconosciuto. Che fai?',peso:1,r:[
-  ['Rispondo: potrebbe essere importante','dirigente'],['Tiro un dado e decide lui','giocatore'],['Cerco come bloccare tutto il prefisso','sviluppatore']]},
- {q:'Venerdì, 17:58. Qualcosa smette di funzionare.',peso:1,r:[
-  ['Apro i log','sviluppatore'],['Chiedo chi se ne occupa','dirigente'],['È chiaramente una trappola','giocatore']]},
- {q:'Che cosa ti porta in questo dungeon?',peso:1.5,r:[
-  ['Cerco strumenti per le mie partite','giocatore'],['Cerco qualcosa di utile per il mio ente o la mia azienda','dirigente'],['Voglio vedere il codice, e magari metterci mano','sviluppatore']]}];
-// Ultima domanda, diversa secondo il motivo della visita: la risposta è il primo progetto da visitare.
+ {q:'Una voce sconosciuta ti chiama per nome dal buio. Che fai?',r:[['Rispondo: potrebbe portare notizie','dirigente'],['Lascio decidere ai dadi','giocatore'],['Traccio un sigillo che la faccia tacere','sviluppatore']]},
+ {q:'Al tramonto, il ponte davanti a te crolla.',r:[['Studio come era costruito','sviluppatore'],['Convoco chi doveva custodirlo','dirigente'],['Mi fermo: è una trappola','giocatore']]},
+ {q:'Chi sei, quando deponi il mantello?',r:[['Programmo','sviluppatore'],["Guido un'azienda o un ente",'dirigente'],['Vorrei contribuire a un progetto','contributore'],['Gioco di ruolo','giocatore']]}];
 const META={
- dirigente:{q:'Qual è il tuo grattacapo del momento?',r:[['Servizi che si fermano senza avvisare','dash'],['Colleghi da formare su AI, GDPR e protocollo','corsi'],['Capire quanto costa davvero il software','note']]},
- sviluppatore:{q:'Quale progetto apriresti per primo?',r:[["Un'interfaccia che possa usare anche una nonna",'nonna'],["Un'app che protegge senza andare su Internet",'spam'],['Il video rivisto fotogramma per fotogramma','bey'],['Una cosa inutile, ma bellissima','pet']]},
- giocatore:{q:'Che cosa manca al tuo tavolo?',r:[['Gli altri giocatori','4ad'],['La mappa','mappe'],['Il personaggio, e si gioca tra dieci minuti','pg']]}};
-const PARTENZA={G:[3,12],O:[4,8],T:[10,8],L:[2,3],C:[7,8]}; // casella di partenza per stanza
-// azioni: [testo, classe avvantaggiata]. Si vince con 4 o più.
-const INC=[
-{id:'dash',s:'faldone',x:2,y:10,n:'Il Faldone del 1987',t:'"Senza numero di protocollo non si passa. E nemmeno con."',a:[['Chiedi un accesso agli atti','dirigente'],['Digitalizzalo di nascosto','sviluppatore']],
- v:'Il faldone si scioglie in un unico file ordinato.',p:'Dash4Muni',d:'Una pagina sola per i sistemi informativi di un Comune: stato dei servizi, notizie, avvisi via email quando qualcosa smette di rispondere.',l:[['Prova la demo','https://giovannidad.github.io/Dash4Muni/'],['Codice',GH+'Dash4Muni']]},
-{id:'corsi',s:'comma',x:5,y:12,n:'Il Comma Errante',t:'"Sono il 7-ter. Mi hanno rinviato, abrogato e poi richiamato in vita. Tu sai almeno a cosa mi applico?"',a:[['Cita il testo coordinato','dirigente'],['Contesta la sua interpretazione','giocatore']],
- v:'Il comma trova finalmente il suo articolo e si commuove.',p:'Corsi',d:'Libri, slide e test su AI Act, GDPR e protocollo informatico, pensati per chi lavora in un Comune. Tre livelli per ogni corso.',l:[['Apri i corsi',GH+'Corsi']]},
-{id:'nonna',s:'smartphone',x:1,y:5,n:'Lo Smartphone Illeggibile',t:'Ha quarantadue icone, tutte minuscole. Una nonna lo fissa da tre giorni e sta per vincere lei.',a:[['Ingrandisci tutto','sviluppatore'],['Allea la nonna al gruppo','giocatore']],
- v:'La nonna finisce il lavoro. Ti offre una caramella.',p:'GrandmaLauncher',d:'Schermata iniziale Android con pulsanti grandi e temi ad alto contrasto, per persone anziane e per chi vuole un telefono semplice.',l:[['Codice e download',GH+'GrandmaLauncher']]},
-{id:'bey',s:'trottola',x:3,y:6,n:'La Trottola Contestata',t:'"Sei uscita prima tu!" "No, tu!" Gira da ore. Nessuno ha visto bene.',a:[['Chiedi il VAR','sviluppatore'],['Istituisci una commissione','dirigente']],
- v:'Al rallentatore non ci sono dubbi. La trottola accetta il verdetto.',p:'BeyVideoAssist',d:'App Android che registra una sfida di Beyblade e la rivede al rallentatore, fotogramma per fotogramma.',l:[['Codice e download',GH+'BeyVideoAssist']]},
-{id:'pet',s:'pet',x:1,y:8,n:"L'Abitante della Touch Bar",t:'Vive in una striscia luminosa che tutti avevano dimenticato. Ha un casco da cantiere e ha fame.',a:[['Dagli un compito','sviluppatore'],['Lancia un incantesimo di amicizia','giocatore']],
- v:'Ti ha adottato. Ora tocca a te.',p:'TamagochiBar',d:'Un animaletto in pixel art che vive nella Touch Bar del MacBook Pro.',l:[['Guardalo al lavoro',GH+'TamagochiBar']]},
-{id:'spam',s:'telefono',x:7,y:5,n:'Il Call Center Errante',t:'"Buongiorno! Parlo con il responsabile del dungeon? È solo per un\'offerta luce e gas."',a:[['Digli che è già in un altro dungeon','dirigente'],['Blocca il prefisso','sviluppatore'],['Fingiti un mostro','giocatore']],
- v:'Silenzio. Un silenzio bellissimo.',p:'SpamCallBlocker',d:"App Android che rifiuta le chiamate dall'estero e dai numeri che scegli tu. Non accede a Internet: i dati restano sul telefono.",l:[['Codice e download',GH+'SpamCallBlocker']]},
-{id:'4ad',s:'oste',x:12,y:5,n:"L'Oste Senza Avventori",t:'"Il gruppo ha dato buca di nuovo. Uno ha il calcetto, uno il battesimo. Tu almeno resti?"',a:[['Gioca da solo, e bene','giocatore'],['Fissa una riunione di allineamento','dirigente']],
- v:'La partita comincia lo stesso. I dadi rotolano sul tavolo.',p:'4AD Solo Companion',d:'Tavolo da gioco per Four Against Darkness in solitario, con mappa a matita e dadi 3D. Accetta avventure scritte da altri.',l:[['Gioca nel browser','https://giovannidad.github.io/4AD-Solo-Companion/'],['Codice',GH+'4AD-Solo-Companion']]},
-{id:'mappe',s:'cartografo',x:13,y:7,n:'Il Cartografo Smarrito',t:'"Ho disegnato questo posto. Poi ho perso la mappa. Era in tasca. La tasca era sulla mappa."',a:[['Generane una nuova','sviluppatore'],['Tieni sempre la destra','giocatore']],
- v:'Il cartografo ritrova la strada, in 2D e in 3D.',p:'DungeonAutoMaps',d:'Editor di dungeon: disegni la mappa a mano o la generi in automatico, la guardi in 2D o in 3D isometrico e la esporti in PNG.',l:[['Codice e prova online',GH+'DungeonAutoMaps']]},
-{id:'pg',s:'scheda',x:11,y:7,n:'La Scheda Incompiuta',t:'"Mancano solo caratteristiche, talenti, equipaggiamento, allineamento e nome. Ci metti un attimo, no?"',a:[['Compilala tirando a caso','giocatore'],['Falla compilare a un programma','sviluppatore']],
- v:'La scheda è completa. Il personaggio si chiama Gino.',p:'Generatori di personaggi',d:'App web per creare personaggi di La Leggenda dei Cinque Anelli, Cosmere e The Strange, a mano o con il caso.',l:[['Cinque Anelli','https://giovannidad.github.io/L5r-character-manager/'],['Cosmere','https://giovannidad.github.io/cosmere-pg-generator/'],['The Strange','https://giovannidad.github.io/TheStrange-Character-Creator/']]},
-{id:'note',s:'libro',x:3,y:1,n:'Il Libro Che Parla Troppo',t:'"Sai quante startup sono morte in questo scaffale? Siediti. Comincio dal 2015."',a:[['Chiedi quanto è costato','dirigente'],['Verifica le fonti','sviluppatore']],
- v:'Il libro ti lascia un sussurro: "Nella Taverna, la parete nord suona a vuoto."',p:"Dadd's Notes",d:'Su Substack: storie di startup, paper di informatica spiegati e costi reali del software.',l:[['Leggi su Substack','https://giovannidad.substack.com/']]},
-{id:'scacchi',s:'pedone',x:13,y:1,n:'Il Pedone Ambizioso',t:'"Ancora sette caselle e divento regina. Tu invece che piani hai?"',a:[['Sacrifica un alfiere','giocatore'],['Proponi una promozione','dirigente']],
- v:'Il pedone promuove. Hai trovato la stanza segreta.',p:'Corso di scacchi',d:'Da Elo 700 a 1500: libro, slide e test, dalle basi al gioco con un piano.',l:[['Apri il corso',GH+'Corsi/tree/main/Scacchi%20-%20da%20Elo%20700%20a%201500']]}
-];
-const CUSTODE={x:10,y:10}, DRAGO={x:8,y:2}, SERVONO=5, FINE_N=INC.length;
-const INVITI=[
- ['Racconta come il tuo ente controlla i servizi',GH+'Dash4Muni/issues/new?title='+encodeURIComponent('Come controlliamo i servizi nel nostro ente')],
- ["Proponi un'avventura per 4AD",GH+'4AD-Solo-Companion/issues/new?title='+encodeURIComponent("Proposta di avventura: ")],
- ["Suggerisci un'idea per un'app Android",GH+'GrandmaLauncher/issues/new?title='+encodeURIComponent('Idea: ')],
- ['Segnala un errore in un corso',GH+'Corsi/issues/new?title='+encodeURIComponent('Correzione al corso: ')]];
+ contributore:{q:'Che cosa puoi offrire?',r:[["Un'avventura o una mappa",'4ad'],["Idee o codice per un'app",'nonna'],['Correzioni a un corso','corsi'],['Il racconto di come lavora il mio ente','dash']]},
+ dirigente:{q:'Quale peso porti con te?',r:[['Servizi che si fermano senza avvisare','dash'],['Colleghi da formare su AI, GDPR e protocollo','corsi'],['Capire quanto costa davvero il software','note']]},
+ sviluppatore:{q:'Quale opera vuoi vedere per prima?',r:[["Un'interfaccia che chiunque possa leggere",'nonna'],['Un guardiano che lavora senza Internet','spam'],['Un occhio che ferma il tempo','bey'],['Una creatura inutile e ben fatta','pet']]},
+ giocatore:{q:'Che cosa manca al tuo tavolo?',r:[['I compagni','4ad'],['La mappa','mappe'],["L'eroe",'pg']]}};
+const REGNI={
+ contributore:{n:'Il Santuario sulle Nuvole',cielo:['#2c4488','#5474bc','#94a0d8','#e8b0bc','#ffe0b4'],far:'#c0a8d4',mid:'#9084c0',near:'#625c9c',luce:'#fff0b0',top:['#fffaf0','#d0c4e4'],fill:['#9c90c0','#867aac','#b0a4d0'],mob:['spettro','osso'],fondo:'#e8c8e0'},
+ dirigente:{n:'La Cittadella dei Sigilli',cielo:['#1b1238','#3a1f5c','#7a3468','#c8566a','#f09870'],far:'#6a3868',mid:'#43285a',near:'#271a44',luce:'#ffd070',top:['#b8b0c8','#8a8098'],fill:['#4e4666','#3e3654','#5c5476'],mob:['osso','spettro'],fondo:'#1b1230'},
+ sviluppatore:{n:'La Fucina Profonda',cielo:['#12080f','#28101c','#4c1822','#8c2c22','#d8582a'],far:'#5c2024',mid:'#3a141c',near:'#210b14',luce:'#ff9838',top:['#a88068','#6e5048'],fill:['#3c282e','#2e1c24','#4c343a'],mob:['lava','osso'],fondo:'#e85a20'},
+ giocatore:{n:'La Selva delle Lanterne',cielo:['#081a2e','#0e2e46','#14505a','#2a7c70','#84c48c'],far:'#1c5c60',mid:'#114048',near:'#0a2834',luce:'#98f8d8',top:['#98d860','#4c9a50'],fill:['#523e38','#40302e','#644c42'],mob:['slime','spettro'],fondo:'#0c3a50'}};
+const ORDINE=['dirigente','giocatore','sviluppatore','contributore'];
+// Ogni regno torna con luci diverse: 20 tappe da 5 livelli, tutte con colori propri
+const VARI=[['',0,1,1],[', al crepuscolo',28,.95,.92],[', sotto la neve',-42,.55,1.120],[', nella nebbia',80,.6,.95],[", nell'ombra",-95,.9,.72]];
+const tinge=(hex,[,dh,ks,kl])=>{const v=parseInt(hex.slice(1),16),R=(v>>16)/255,G=(v>>8&255)/255,B=(v&255)/255,M=Math.max(R,G,B),m=Math.min(R,G,B),d=M-m;let h=0;if(d)h=M===R?((G-B)/d+6)%6:M===G?(B-R)/d+2:(R-G)/d+4;
+ const l=Math.min(.97,(M+m)/2*kl),s=Math.min(1,(d?d/(1-Math.abs(M+m-1)||1):0)*ks),H=((h*60+dh)%360+360)%360,f=n=>{const k=(n+H/30)%12;return Math.round(255*(l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)};
+const tinte={}, tinta=(k,v)=>tinte[k+v]||=(R=>v?{...R,n:R.n+VARI[v][0],cielo:R.cielo.map(c=>tinge(c,VARI[v])),top:R.top.map(c=>tinge(c,VARI[v])),fill:R.fill.map(c=>tinge(c,VARI[v])),...Object.fromEntries(['far','mid','near','fondo'].map(q=>[q,tinge(R[q],VARI[v])]))}:R)(REGNI[k]);
 
-const PRIMO={dirigente:0,giocatore:1,sviluppatore:2}; // invito mostrato per primo
+/* ================= Sfondi e terreno ================= */
+const seme=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const LW=480, LH=230, sfondi={};
+function strato(rk,liv,va){ // liv 0 lontano, 2 vicino; il disegno si ripete ogni 480 pixel
+ const R=tinta(rk,va),c=tela0(LW,LH),x=c.getContext('2d'),r=seme(liv*97+rk.length*13),col=[R.far,R.mid,R.near][liv];x.fillStyle=col;
+ const giro=(X,w,f)=>{f(X);if(X+w>LW)f(X-LW);if(X<0)f(X+LW)};
+ if(rk==='dirigente'){
+  x.fillRect(0,LH-[70,44,22][liv],LW,90);
+  for(let i=0;i<[11,8,5][liv];i++){const w=[14,22,34][liv]+r()*10|0,h=[90,80,60][liv]+r()*[90,60,34][liv]|0,X=i*LW/[11,8,5][liv]+r()*14|0,y=LH-h,punta=r()>.4;
+   giro(X-6,w+14,X=>{X+=6;x.fillStyle=col;x.fillRect(X,y,w,h);x.fillRect(X-2,y,w+4,5);
+    if(punta){poli(x,col,[[X-4,y],[X+w/2,y-w*1.300],[X+w+4,y]]);x.fillStyle=R.luce;x.fillRect(X+w/2,y-w*1.300-6,1,6);x.fillStyle='#d03850';x.fillRect(X+w/2+1,y-w*1.300-6,6,3)}else for(let k=0;k<w+4;k+=6)x.fillRect(X-2+k,y-4,3,4);
+    x.fillStyle=R.luce;const q=seme(i+liv*9);for(let a=y+12;a<LH-30;a+=[16,20,24][liv])for(let b=4;b<w-4;b+=8)if(q()>.62)x.fillRect(X+b,a,liv+1,liv+3)})}}
+ if(rk==='contributore'){
+  for(let i=0;i<[6,5,4][liv];i++){const X=i*LW/[6,5,4][liv]+r()*24|0,w=[34,48,64][liv],h=[110,86,60][liv]+r()*30|0,y=LH-h,cup=r()>.45;
+   giro(X-6,w+14,X=>{X+=6;x.fillStyle=col;for(let k=0;k<4;k++){const q=X+k*(w-6)/3|0;x.fillRect(q,y,[4,6,8][liv],h);x.fillRect(q-2,y,[8,10,12][liv],3)}x.fillRect(X-4,y-6,w+10,7);
+    if(cup){disco(x,col,X+w/2+1|0,y-6,w*.36|0);x.fillRect(X+w/2|0,y-w*.36-16,2,12);x.fillStyle=R.luce;x.fillRect((X+w/2|0)-2,y-w*.36-13|0,6,2)}else poli(x,col,[[X-5,y-6],[X+w/2+1,y-6-w*.35],[X+w+7,y-6]])})}
+  for(let i=0;i<[12,10,8][liv];i++){const X=i*LW/[12,10,8][liv],q=[16,20,24][liv]+r()*10|0;x.fillStyle=col;giro(X-q-4,q*2+8,X=>disco(x,col,X+q+4|0,LH-[34,20,6][liv]+(r()*6|0),q))}}
+ if(rk==='sviluppatore'){
+  let y=90;const pt=[[0,LH]];for(let i=0;i<=24;i++){y=[80,56,30][liv]+r()*[80,54,26][liv];pt.push([i*20,LH-(i===24?pt[1]&&LH-pt[1][1]:y)])}pt.push([LW,LH]);poli(x,col,pt);
+  for(let i=0;i<4;i++){const X=40+i*120+r()*30|0;if(liv<2){x.fillStyle=R.luce;x.fillRect(X,LH-[96,64][liv],3+liv,96);x.fillStyle='#ffe890';x.fillRect(X+1,LH-[96,64][liv],1,96)}
+   const g=[20,26,16][liv],Y=LH-[110,74,34][liv];disco(x,col,X+50,Y,g);for(let k=0;k<8;k++){const a=k*Math.PI/4;disco(x,col,X+50+Math.cos(a)*g|0,Y+Math.sin(a)*g|0,3+liv)}disco(x,[R.cielo[2],R.far,R.mid][liv],X+50,Y,g/2|0);disco(x,col,X+50,Y,g/5|0)}}
+ if(rk==='giocatore'){
+  x.fillRect(0,LH-[60,36,18][liv],LW,90);
+  for(let i=0;i<[13,8,5][liv];i++){const X=i*LW/[13,8,5][liv]+r()*16|0,w=[4,8,14][liv]+r()*4|0,h=[110,120,96][liv]+r()*50|0,rr=[16,24,34][liv]+r()*8|0,a=r(),b=r();
+   giro(X-rr-14,rr*2+w+30,X=>{X+=rr+14;x.fillStyle=col;x.fillRect(X,LH-h,w,h);poli(x,col,[[X-w,LH],[X,LH-20],[X+w,LH-20],[X+w*2,LH]]);for(const [dx,dy,k] of [[0,0,1],[-rr*.8,10,.7],[rr*.8,6,.75],[0,-rr*.7,.7]])disco(x,col,X+w/2+dx|0,LH-h+dy|0,rr*k|0);
+    if(liv&&a>.3){x.fillStyle='#1a1024';x.fillRect(X-10,LH-h+22,1,12);x.fillStyle=R.luce;x.fillRect(X-12,LH-h+34,5,6);x.fillStyle='#fbf4e4';x.fillRect(X-11,LH-h+36,3,2)}
+    if(liv&&b>.4){x.fillStyle=R.luce;x.fillRect(X+w+6,LH-[42,24][liv-1]-6,8,3);x.fillRect(X+w+9,LH-[42,24][liv-1]-3,2,5)}})}}
+ return c}
+function tessere(rk,va){const R=tinta(rk,va),r=seme(5),mattoni=rk==='dirigente'||rk==='contributore';const fai=(cima)=>{const c=tela0(16,16),x=c.getContext('2d');x.fillStyle=R.fill[0];x.fillRect(0,0,16,16);
+  if(mattoni){x.fillStyle=R.fill[1];x.fillRect(0,7,16,1);x.fillRect(0,15,16,1);x.fillRect(r()*6|0,0,1,7);x.fillRect(8+r()*6|0,8,1,7);x.fillStyle=R.fill[2];x.fillRect(0,8,6,1);x.fillRect(9,0,5,1)}
+  else for(let i=0;i<9;i++){x.fillStyle=R.fill[1+(i&1)];x.fillRect(r()*14|0,r()*15|0,2+r()*3|0,1+r()*2|0)}
+  if(!cima&&r()>.8){x.fillStyle=R.luce;x.fillRect(5+r()*6|0,6,2,2)}
+  if(cima){x.fillStyle=R.top[1];x.fillRect(0,0,16,5);x.fillStyle=R.top[0];x.fillRect(0,0,16,2);if(mattoni){x.fillStyle=R.fill[1];x.fillRect(7+r()*3|0,0,1,5);x.fillRect(0,5,16,1)}else for(let i=0;i<16;i+=2){x.fillStyle=R.top[1];x.fillRect(i,5,1,1+r()*3|0)}}
+  return c};return {cima:[0,1,2].map(()=>fai(1)),pieno:[0,1,2,3,4].map(()=>fai(0))}}
+const regno=(k,v)=>{const q=k+v;if(!sfondi[q]){for(const z in sfondi)if(Object.keys(sfondi).length>2)delete sfondi[z];sfondi[q]={strati:[0,1,2].map(l=>strato(k,l,v)),t:tessere(k,v)}}return sfondi[q]};
 
-/* ---------- Stato ---------- */
-const K='dungeon-giovanni-1';
-const nuovo=()=>({c:null,x:10,y:12,vis:[],vinti:[],cuori:5,tiri:0,caffe:0,segreta:false,drago:false,rotta:[]});
-let S=nuovo(), scena={t:'inizio',n:0,punti:[]}, occupato=false, passo=0;
-const salva=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
-const vede=(x,y)=>{const c=at(x,y);
- if(c==='#')return false;
- if(c==='?')return S.segreta;
- if(c==='+')return [[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>S.vis.includes(at(x+a,y+b)));
- return S.vis.includes(c)};
-const chi=(x,y)=>{
- if(x===CUSTODE.x&&y===CUSTODE.y)return {tipo:'custode',s:'custode'};
- if(x===DRAGO.x&&y===DRAGO.y)return {tipo:'drago',s:S.drago?'tesoro':'drago'};
- const i=INC.find(i=>i.x===x&&i.y===y&&!S.vinti.includes(i.id));return i&&{tipo:'inc',s:i.s,i}};
+/* ================= Stato ================= */
+const tela=$('#tela'), g=tela.getContext('2d'), K='corsa-giovanni-2', T=16;
+const TOT=100;
+let P={prof:null,liv:1,max:1,trovati:[],gemme:0}; // profilo e progressi salvati
+try{const v=JSON.parse(localStorage.getItem(K));if(v?.prof&&CLASSI[v.prof.eroe]&&INC[v.prof.meta])P={...P,...v}}catch{}
+const salva=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch{}};
+let modo='menu', risposte=[], G=null, vw=300, vh=200, scala=2, gy=140, tempo=0, sosta=0;
+const tappa=()=>(P.liv-1)/5|0, conDrago=()=>P.liv%5===0;
+const regnoAttuale=()=>P.prof?ORDINE[(ORDINE.indexOf(P.prof.regno)+tappa())%4]:ORDINE[(tempo/9|0)%4], varianteAttuale=()=>P.prof?(tappa()/4|0)%5:0;
+const nomeRegno=()=>tinta(regnoAttuale(),varianteAttuale()).n;
+const GRAV=760, SALTO=-242;
+/* Livelli: generati sempre uguali a partire dal numero. Crescono velocità, lunghezza,
+   varietà dei passaggi e fitta degli ostacoli; le distanze si allargano con la velocità,
+   così ogni passaggio resta superabile con un tocco solo. */
+const grado=()=>(P.liv-1)/(TOT-1), veloc=()=>90+66*Math.pow(grado(),.85);
+function livello(){ // colonne di 16 pixel: altezza del suolo, oppure null per il vuoto
+ const r=seme(P.liv*7919+31),col=[],ent=[],plat=[],R=REGNI[regnoAttuale()],d=grado(),k=veloc()/92;let h=0;
+ const z=n=>Math.max(n>2?3:1,Math.ceil(n*k*(n>4?1-0.15*d:1)-.05)), piano=n=>{for(let i=0;i<z(n);i++)col.push(h)}, vuoto=n=>{for(let i=0;i<n;i++)col.push(null)};
+ // margine: secondi utili per toccare; si stringe da 0.4 a 0.15 salendo di livello
+ const margine=0.4-0.25*d, F=Math.max(2,Math.floor((.637-margine)*veloc()/16+.25)), SG=Math.max(1,Math.floor(((.566-margine)*veloc()-8)/14))*14, SP=Math.max(14,Math.round(SG/28)*14);
+ const fossa=()=>vuoto(F);
+ const gem=(n,su,arco)=>{for(let i=0;i<n;i++)ent.push({t:'gemma',x:(col.length+i)*T+8,y:h*T+su+(arco?Math.sin((i+.5)/n*Math.PI)*24:0)})};
+ const mob=n=>ent.push({t:'mob',s:R.mob[r()*2|0],x:(col.length+z(n))*T,y:h*T});
+ const asse=(da,w,su,mov=0,crolla=false)=>plat.push({x:(col.length+da)*T,w:w*T,b:h*T+su,y:h*T+su,mov,crolla,f:r()*6});
+ const fila=(da,n,su)=>{for(let i=0;i<n;i++)ent.push({t:'gemma',x:(col.length+da+i)*T+8,y:h*T+su})};
+ const blocchi=(da,n)=>{for(let i=0;i<n;i++)ent.push({t:'blocco',x:(col.length+da+i)*T+8,y:h*T+42,cuore:i===(n>>1)&&r()>.5+d*.35,urto:0})};
+ const spine=(w,da=0)=>ent.push({t:'spine',x:(col.length+da)*T,y:h*T,w});
+ const pezzi=[ // [dal livello, passaggio]
+  [1,()=>{piano(3);spine(SP);gem(3,20,true);piano(5)}],
+  [1,()=>{piano(3);blocchi(1,3);piano(7)}],
+  [1,()=>{piano(3);gem(3,14,true);fossa();piano(5)}],
+  [1,()=>{piano(2);mob(3);piano(8)}],
+  [1,()=>{piano(2);const w=z(4);asse(2,w,30);fila(2,w,42);mob(9);piano(12)}],
+  [2,()=>{for(let i=0;i<2;i++){piano(i?6:3);if(h<3)h++}gem(3,20,true);piano(6);h=Math.max(0,h-2);piano(4)}],
+  [3,()=>{piano(3);const w=z(4);asse(F,w,0,4);fila(F,w,14);vuoto(w+F*2);piano(5)}],
+  [4,()=>{piano(3);mob(2);mob(8);piano(12)}],
+  [6,()=>{piano(2);gem(5,8);ent.push({t:'pip',x:col.length*T+90,y:h*T+48});piano(8)}],
+  [7,()=>{piano(2);const a=z(3),b=z(4);asse(2,a,30);asse(z(7),b,58);fila(z(7),b,70);blocchi(z(13),1);piano(16)}],
+  [9,()=>{piano(3);fossa();h=h>0?h-1:1;piano(5);spine(SP);piano(5)}],
+  [12,()=>{piano(2);asse(1,z(3),30);spine(SG,z(7));asse(z(6),z(4),30);fila(z(6),z(4),42);piano(13)}],
+  [15,()=>{piano(4);spine(SG);piano(6)}],
+  [18,()=>{piano(3);ent.push({t:'palla',libera:1,x:(col.length+z(13))*T,y:h*T});piano(16)}],
+  [22,()=>{piano(3);fossa();piano(5);fossa();piano(5)}],
+  [26,()=>{piano(3);const w=z(4);asse(F,w,0,0,true);vuoto(w+F*2);piano(5)}],
+  [32,()=>{piano(3);const w=z(4);asse(F,w,0,4);asse(w+F*2,w,0,0,true);fila(w+F*2,w,14);vuoto(w*2+F*3);piano(5)}],
+  [38,()=>{piano(3);spine(SP);piano(5);spine(SG);piano(5);mob(2);piano(7)}],
+  [46,()=>{piano(3);fossa();piano(5);fossa();piano(5);fossa();piano(5)}],
+  [54,()=>{piano(3);for(const n of [10,17])ent.push({t:'palla',libera:1,x:(col.length+z(n))*T,y:h*T});piano(20)}],
+  [62,()=>{piano(3);const w=z(3);for(let i=0;i<3;i++)asse(F+i*(w+F),w,0,i%2?4:0,i%2===0);vuoto(F+3*(w+F));piano(5)}],
+  [72,()=>{for(let i=0;i<3;i++){piano(i?5:3);if(h<3)h++}piano(5);spine(SP);piano(5);h=0;piano(5)}],
+  [80,()=>{piano(3);fossa();piano(5);spine(SG);piano(5);fossa();piano(5)}]
+ ].filter(q=>P.liv>=q[0]);
+ piano(P.liv<3?15:11);const quota=(48+d*44)*k,id=reliquia(P.liv);let ultimo=-1;
+ for(let s=0;s<2;s++){const meta=col.length+quota;
+  while(col.length<meta){let i;do i=Math.floor(pezzi.length*Math.pow(r(),1-.45*d));while(i===ultimo);ultimo=i;pezzi[i][1]();if(r()>.35+d*.6)piano(2+(r()*3|0))}
+  h=0;piano(5);if(!s){ent.push({t:'rel',id,x:col.length*T+8,y:24});piano(6)}}
+ const fine=col.length*T;piano(12);
+ return {col,ent,plat,fine,rel:[id]}}
+function reliquia(n){ // prima quelle consigliate, poi tutte le altre, a rotazione
+ const {meta,eroe}=P.prof,ord=[...new Set([meta,...CLASSI[eroe].r,...ORDINE.flatMap(k=>CLASSI[k].r)])];return ord[(n-1)%ord.length]}
+function parti(){
+ const L=livello(),doni=P.prof.dono;
+ G={...L,rk:regnoAttuale(),va:varianteAttuale(),drago:conDrago(),x:40,y:0,vy:0,terra:true,cuori:doni==='dirigente'?4:3,maxC:doni==='dirigente'?4:3,salti:0,inv:0,gemme:0,polvere:[],check:40,vel:veloc(),presi:[],boss:null,scossa:0,coyote:0,attesa:0,comp:[],uscita:0};
+ modo='corsa';$('#gioco').classList.add('corre');$('#pannello').hidden=true;tela.focus({preventScroll:true});scrollTo(0,0);
+ avviso('Livello '+P.liv,P.liv===1?(DITO?'Tocca per saltare':'Spazio o clic per saltare'):nomeRegno(),2200)}
+let tAvv=0;function avviso(a,b,ms=2400){$('#avviso').innerHTML=`<b>${a}</b>${b}`;$('#avviso').style.display='block';clearTimeout(tAvv);tAvv=setTimeout(()=>$('#avviso').style.display='none',ms)}
 
-/* ---------- Disegno della mappa ---------- */
-const mossa=(a,b)=>((a*37+b*71)%7-3)*.35; // leggera irregolarità della penna
-function mappa(){
- let suolo='',muri='',porte='',gente='',nomi='';
- for(let y=0;y<M.length;y++)for(let x=0;x<15;x++){
-  const X=x*C,Y=y*C;
-  if(!vede(x,y))continue;
-  const c=at(x,y);
-  suolo+=`<rect x="${X}" y="${Y}" width="${C}" height="${C}" fill="#fff"/><path d="M${X} ${Y}h${C}v${C}" stroke="#cfe1f7" fill="none"/>`;
-  if(c==='+'||c==='?'){const v=at(x,y-1)!=='#';
-   porte+=v?`<path d="M${X+3} ${Y+13}h${C-6}v14h-${C-6}z" fill="${c==='?'?'#f9c5c9':'#ffc92e'}" stroke="#17338f" stroke-width="2.500"/><circle cx="${X+29}" cy="${Y+20}" r="2" fill="#17338f"/>`
-    :`<path d="M${X+13} ${Y+3}h14v${C-6}h-14z" fill="#ffc92e" stroke="#17338f" stroke-width="2.500"/><circle cx="${X+20}" cy="${Y+29}" r="2" fill="#17338f"/>`}
-  for(const [a,b,x1,y1,x2,y2] of [[0,-1,X,Y,X+C,Y],[0,1,X,Y+C,X+C,Y+C],[-1,0,X,Y,X,Y+C],[1,0,X+C,Y,X+C,Y+C]])
-   if(!vede(x+a,y+b)&&(at(x+a,y+b)==='#'||at(x+a,y+b)==='?'))muri+=`M${x1+mossa(x1,y1)} ${y1+mossa(y1,x1)}L${x2+mossa(x2,y2)} ${y2+mossa(y2,x2)}`;
-  const q=chi(x,y);
-  if(q)gente+=dis(q.s,`transform="translate(${X+2} ${Y+1}) scale(.92)"`);
-  if(q?.i&&S.rotta.includes(q.i.id))gente+=`<path transform="translate(${X+31} ${Y+7})" d="M0-10l3 6.500 7 1-5 5 1 7-6-3.500-6 3.500 1-7-5-5 7-1z" fill="#cf1f2b" stroke="#fff" stroke-width="2" paint-order="stroke"/>`;
-  if(!q&&INC.some(i=>i.x===x&&i.y===y))gente+=`<path d="M${X+12} ${Y+21}l6 7 11-15" fill="none" stroke="#cf1f2b" stroke-width="3" stroke-linecap="round"/>`;
- }
- let ombra='';
- for(let y=0;y<M.length;y++)for(let x=0;x<15;x++)if(!vede(x,y)){
-  let v=false;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)v=v||vede(x+a,y+b);
-  if(v)ombra+=`<rect x="${x*C}" y="${y*C}" width="${C}" height="${C}" fill="url(#tratto)"/>`}
- for(const k in STANZE)if(S.vis.includes(k)){const [n,x,y]=STANZE[k];
-  nomi+=`<text x="${x*C}" y="${y*C+8}" text-anchor="middle" font-size="25" fill="#cf1f2b" stroke="#fff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">${n}</text>`}
- const eroe=S.c?`<g id="eroe" transform="translate(${S.x*C} ${S.y*C})"><ellipse cx="20" cy="36" rx="15" ry="5" fill="#ffc92e"/>${dis(S.c,'transform="translate(1 -3)"')}</g>`:'';
- $('#mappa').innerHTML=`<defs><pattern id="q" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#cfe1f7"/></pattern>
- <pattern id="tratto" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M1 9L8 2M5 10l6-6M12 18l7-7M11 13l5-5M2 18l5-4M13 3l5 4M9 12l-6 3" stroke="#8aa2dd" stroke-width="1.500" fill="none"/></pattern></defs>
- <rect width="600" height="560" fill="#fff"/><rect width="600" height="560" fill="url(#q)"/>${ombra}${suolo}<path d="${muri}" stroke="#17338f" stroke-width="4" stroke-linecap="round" fill="none"/>${porte}${nomi}${gente}${eroe}${S.c?'':copertina()}`}
-const copertina=()=>`<rect x="60" y="70" width="480" height="420" rx="8" fill="#fff" stroke="#17338f" stroke-width="4"/>
- <path d="M150 490V250q0-120 150-120t150 120v240z" fill="#17338f"/><path d="M180 490V260q0-95 120-95t120 95v230z" fill="#0c1c55"/>
- <path d="M150 330h30M150 410h30M420 330h30M420 410h30M163 250l28 6M437 250l-28 6M214 168l16 24M386 168l-16 24M300 130v35" stroke="#fff" stroke-width="3"/>
- <path d="M205 490l25-38h140l25 38z" fill="#ffc92e"/><g transform="translate(225 300) scale(3.800)">${dis('drago')}</g>
- <g transform="translate(76 400) scale(2.100)">${dis('giocatore')}</g><g transform="translate(440 400) scale(2.100)">${dis('sviluppatore')}</g>
- <text x="300" y="112" text-anchor="middle" font-size="34" fill="#cf1f2b">Undici progetti, un drago</text>`;
+/* ================= Fisica ================= */
+const dista=e=>e.x-G.x;
+const suolo=x=>{const i=Math.floor(x/T);return i>=G.col.length?0:G.col[i]===null?null:G.col[i]*T};
+function salta(){
+ if(modo!=='corsa')return;
+ if(G.terra||G.coyote>0){G.vy=SALTO;G.terra=false;G.coyote=0;G.salti=1;sbuffo(G.x,G.y,4)}
+ else if(P.prof.dono==='sviluppatore'&&G.salti<2){G.vy=SALTO*.88;G.salti=2;sbuffo(G.x,G.y,6,'#f88038')}
+ else G.attesa=.13}
+const premi=()=>{tieni=true;salta()}, lascia=()=>tieni=false;let tieni=false;
+const sotto=(x,y)=>{let m=null;for(const p of G.plat)if(x>p.x-5&&x<p.x+p.w+5&&y>=p.y-2.500&&(m===null||p.y>m))m=p.y;return m}; // piattaforma sotto i piedi
+const sbuffo=(x,y,n,c='#fbf4e4')=>{for(let i=0;i<n;i++)G.polvere.push({x:x+Math.random()*10-5,y:y+Math.random()*6,vx:Math.random()*70-45,vy:-Math.random()*60,v:.45,c})};
+function colpito(caduta){
+ if(G.inv>0&&!caduta)return;G.cuori--;G.inv=1.500;G.scossa=.25;sbuffo(G.x,G.y+8,10,'#d03850');
+ if(G.cuori<=0){modo='caduto';setTimeout(()=>{$('#gioco').classList.remove('corre');pannelloCaduto()},500);return}
+ if(caduta){let x=G.x;while(suolo(x)===null||suolo(x+T*2)===null||G.ent.some(e=>!e.via&&(e.t==='spine'||e.t==='mob')&&e.x>x-10&&e.x<x+70))x+=T;G.x=x+4;G.y=suolo(G.x)+44;G.vy=0;G.terra=false;G.salti=0}}
+function avanza(d){
+ tempo+=d;if(modo!=='corsa')return;
+ G.inv-=d;G.scossa-=d;G.coyote-=d;G.attesa-=d;
+ // il muro di un gradino: chi non salta si fa male e viene portato in cima
+ const nx=G.x+G.vel*d,s1=suolo(nx+5);if(s1!==null&&G.y<s1-5){if(G.y>s1-T*1.500&&G.y>-6){if(G.y<s1-9&&P.liv>10)colpito(); // nei primi dieci livelli i gradini perdonano
+  if(modo!=='corsa')return;G.y=s1;G.vy=0;G.terra=true}}
+ G.x=nx;for(const p of G.plat){if(p.cade!==undefined)p.cade+=d;p.y=p.b+(p.mov?Math.sin(tempo*1.800+p.f)*p.mov:0)-(p.cade>.75?(p.cade-.75)*(p.cade-.75)*420:0)}const piuma=P.prof.dono==='giocatore'&&G.vy>0?.72:G.vy<0&&tieni?.56:1;G.vy+=GRAV*piuma*d;const prima=G.y;G.y-=G.vy*d;
+ const a=suolo(G.x-4),b=suolo(G.x+4),s0=a===null?b:b===null?a:Math.max(a,b),ps=sotto(G.x,prima),s=ps!==null&&(s0===null||ps>s0)?ps:s0;
+ if(s!==null&&G.vy>=0&&G.y<=s&&prima>=s-6){if(s===ps){const p=G.plat.find(p=>p.crolla&&p.y===s&&G.x>p.x-5&&G.x<p.x+p.w+5);if(p)p.cade??=0}if(!G.terra&&G.vy>120)sbuffo(G.x,s,3);G.y=s;G.vy=0;G.terra=true;G.salti=0;if(G.attesa>0){G.attesa=0;salta()}}
+ else if(G.terra){G.terra=false;G.coyote=.09;G.salti=1}
+ if(G.y<-70)return colpito(true);
+ G.comp.push([G.x,G.y]);if(G.comp.length>12)G.comp.shift();
+ for(const e of G.ent){if(e.via||e.x<G.x-160||e.x>G.x+vw+40)continue;
+  if(e.t==='mob')e.x-=14*d;if(e.libera&&dista(e)<150){e.x-=44*d}if(e.t==='pip'){e.x-=26*d;e.oy=Math.sin(tempo*5+e.x*.02)*4}
+  const dx=e.x-G.x,dy=e.y+(e.oy||0)-G.y;
+  if(e.t==='gemma'){if(Math.abs(dx)<30&&Math.abs(dy-6)<30){e.x-=dx*9*d;e.y-=(dy-8)*9*d}if(Math.abs(dx)<9&&Math.abs(dy-7)<13){e.via=1;G.gemme++;sbuffo(e.x,e.y,2,'#98f0f0')}}
+  else if(e.t==='rel'){if(dx<4){e.via=1;G.presi.push(e.id);G.check=G.x;if(!P.trovati.includes(e.id))P.trovati.push(e.id);salva();sbuffo(e.x,e.y,16,'#ffc848');avviso(INC[e.id].p,INC[e.id].b);G.lampo=.35}}
+  else if(e.t==='blocco'){e.urto=Math.max(0,e.urto-d);if(!e.usato&&G.vy<0&&Math.abs(dx)<13&&G.y+16>=e.y&&prima+16<e.y+5){e.usato=1;e.urto=.2;G.vy=50;G.y=e.y-16;
+    if(e.cuore&&G.cuori<G.maxC){G.cuori++;sbuffo(e.x,e.y+20,12,'#d03850')}else{G.gemme+=3;for(let i=0;i<3;i++)G.polvere.push({x:e.x+i*6-6,y:e.y+18,vx:G.vel+i*14-14,vy:-90,v:.6,c:'#98f0f0'})}}}
+  else if(e.t==='spine'){if(G.x+3>e.x+1&&G.x-3<e.x+e.w-1&&G.y<e.y+8)colpito()}
+  else if(Math.abs(dx)<(P.liv>20?10:8)&&dy>(P.liv>20?-13:-9)&&dy<13){if(G.vy>30&&G.y>e.y+(e.oy||0)+1&&e.t!=='palla'){e.via=1;G.vy=SALTO*.72;G.terra=false;G.salti=1;G.gemme+=2;sbuffo(e.x,e.y+6,10,'#fbf4e4')}else if(e.t==='palla'?dy<9&&dy>(P.liv>20?-13:-10)&&Math.abs(dx)<8:true)colpito()}
+  if(modo!=='corsa')return}
+ for(const p of G.polvere){p.v-=d;p.x+=p.vx*d;p.y-=p.vy*d;p.vy+=160*d}G.polvere=G.polvere.filter(p=>p.v>0);
+ G.lampo=(G.lampo||0)-d;
+ // il drago
+ if(!G.drago){while(G.col.length*T<G.x+vw+80)G.col.push(0);if(G.x>G.fine+70){vinto()}return}
+ if(G.x>G.fine&&!G.boss)G.boss={t:0,n:0,pross:1.900,px:90,vinto:0,tot:P.liv===TOT?16:4+(P.liv/10|0),ritmo:1.350-.38*grado()},avviso(P.liv===TOT?"Il Drago d'Oro":'Il Drago','Salta le sue fiamme',1900);
+ const B=G.boss;if(B){B.t+=d;while(G.col.length*T<G.x+vw+80)G.col.push(0);
+  if(!B.vinto){B.px+=(0-B.px)*2*d;const tot=B.tot;
+   if(B.t>B.pross&&B.n<tot){B.n++;B.pross=B.t+B.ritmo+((B.n*7+P.liv)%3)*.2;G.ent.push({t:'palla',x:G.x-vw*(vw<230?.2:.26)+BX()+4,y:0})}
+   for(const e of G.ent)if(e.t==='palla'&&!e.libera)e.x+=(G.vel-76-24*grado())*d; // si avvicina a velocità costante, anche nelle corse più veloci
+   if(B.n>=tot&&!G.ent.some(e=>e.t==='palla'&&!e.libera&&e.x>G.x-14)&&B.t>B.pross-.5){B.vinto=.001;G.lampo=.5;G.scossa=.4}}
+  else{B.vinto+=d;B.px+=(20+B.vinto*180)*d;if(B.vinto>2.300)vinto()}}}
+function vinto(){modo='fine';G.fatto=P.liv;P.gemme+=G.gemme;if(P.liv<TOT)P.liv++;P.max=Math.max(P.max,P.liv);if(G.fatto===TOT)P.finito=true;salva();$('#gioco').classList.remove('corre');pannelloFine()}
 
-/* ---------- Pannello ---------- */
-const link=l=>l.map(([t,u],i)=>`<a class="btn ${i?'':'primary'}" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('');
-const testa=(k,h,p)=>`<div class="testa">${ico(k)}<div><h2>${h}</h2>${p||''}</div></div>`;
-function stato(){
- $('#stato').innerHTML=S.c?`<span role="img" aria-label="Pazienza: ${S.cuori} su 5">Pazienza ${ico('cuore').repeat(S.cuori)}</span><span>${ico('sacco')} Bottino ${S.vinti.length} su ${FINE_N}</span>`:'<span>Due o tre minuti, un dado a sei facce</span>'}
-function pannello(fuoco){
- stato();let h='';const s=scena;
- if(s.t==='inizio'){const c=s.n===3&&s.punti[2][0],d=c?META[c]:DOMANDE[s.n];
-  h=testa('custode',s.n?`Domanda ${s.n+1} di 4`:'Il Custode',s.n?'':'<p>"Alt. Quattro domande, e ti dico da dove cominciare."</p>')+`<p style="font-size:23px">${d.q}</p>
-  <div class="azioni">${d.r.map(([x],n)=>`<button type="button" data-risposta="${n}">${x}</button>`).join('')}</div>${s.n?'<div class="fila"><button type="button" data-indietro>Torna alla domanda prima</button></div>':'<p style="font-size:17px">Le risposte restano in questo browser.</p>'}`}
- if(s.t==='profilo'){const [primo,...altri]=S.rotta.map(id=>INC.find(i=>i.id===id));
-  h=testa(S.c,CLASSI[S.c].n,'<p class="rosso">Il Custode ha deciso</p>')+`<p>${CLASSI[S.c].d}</p><p>Comincia da <b class="rosso">${primo.p}</b>: ${primo.n[0].toLowerCase()+primo.n.slice(1)} è qui vicino. Poi cerca ${altri.map(i=>i.p).join(' e ')}. Sulla mappa sono segnati con una stella.</p>
-  <div class="fila"><button type="button" class="primary" data-via>Entra nel dungeon</button><button type="button" data-rifai>Rispondi di nuovo</button></div>`}
- if(s.t==='giro')h=`<h2>${s.h}</h2><p>${s.p}</p>${S.rotta.length?`<p>I progetti scelti per te:</p><ul class="rotta">${S.rotta.map(id=>{const i=INC.find(i=>i.id===id),f=S.vinti.includes(id);return `<li>${ico(i.s)}<span>${f?`<s>${i.p}</s>, trovato`:`${i.p}, ${DOVE[at(i.x,i.y)]}`}</span></li>`}).join('')}</ul>`:''}`;
- if(s.t==='incontro'){const i=s.i;
-  h=testa(i.s,i.n)+`<p>${i.t}</p>${s.esito?`<div class="dado">${faccia(s.dado)}<p class="rosso">${s.esito}</p></div>`:''}
-  <div class="azioni">${i.a.map(([t,c],n)=>`<button type="button" data-tiro="${n}"><span>${t}<br><small>${serve(c,s.err)}${c===S.c?`, sei ${CLASSI[c].n.toLowerCase()}`:''}</small></span></button>`).join('')}
-  <button type="button" data-via>Torna indietro</button></div>`}
- if(s.t==='tiro')h=testa(s.i?s.i.s:'drago',s.i?s.i.n:'Il Drago del Backlog')+`<div class="dado gira" id="dado">${faccia(1)}<p>Il dado rotola...</p></div>`;
- if(s.t==='premio')h=testa(s.i.s,s.i.p,'<p class="rosso">Nuovo bottino</p>')+`<div class="dado">${faccia(s.dado)}<p>${s.i.v}</p></div><p>${s.i.d}</p><div class="fila">${link(s.i.l)}</div><button type="button" data-via>Continua a esplorare</button>`;
- if(s.t==='custode')h=testa('custode','Il Custode')+`<p>"Mi chiamo Giovanni. Di giorno mi occupo di sistemi informativi e protezione dei dati nella pubblica amministrazione, di sera scrivo software per tirare dadi. Il drago sta a nord, oltre il corridoio: portagli almeno ${SERVONO} progetti."</p><div class="fila">${link([['Il mio sito','https://www.giovannidaddabbo.com'],['GitHub','https://github.com/giovannidad']])}</div><button type="button" data-via>Continua a esplorare</button>`;
- if(s.t==='drago'){const ok=S.vinti.length>=SERVONO;
-  h=testa('drago','Il Drago del Backlog')+`<p>${ok?'"Ho 312 richieste aperte, tutte urgenti. Hai portato rinforzi?" Il tuo zaino è pieno di progetti: hai +2 al dado.':`"Con ${S.vinti.length===1?'un progetto':S.vinti.length+' progetti'} non mi chiudi nemmeno una richiesta. Torna quando ne hai ${SERVONO}."`}</p>
-  ${s.esito?`<div class="dado">${faccia(s.dado)}<p class="rosso">${s.esito}</p></div>`:''}<div class="azioni">${ok?`<button type="button" class="primary" data-drago><span>Affronta il backlog<br><small>Vinci con ${Math.max(2,3-(s.err||0))} o più</small></span></button>`:''}<button type="button" data-via>Torna indietro</button></div>`}
- if(s.t==='fine')h=testa('tesoro','Hai trovato il tesoro')+`<p>Il tesoro è una casella di posta vuota. Quasi: c'è posto per un messaggio, e potrebbe essere il tuo.</p>
-  <div class="azioni">${[...INVITI].sort((a,b)=>(b===INVITI[PRIMO[S.motivo]])-(a===INVITI[PRIMO[S.motivo]])).map(([t,u],n)=>`<a class="btn ${n?'':'primary'}" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div>
-  <p>${punteggio()}</p><div class="fila"><button type="button" data-copia>Copia il punteggio</button><button type="button" data-via>Esplora ancora</button></div><p id="copiato" role="status"></p>`;
- $('#scena').innerHTML=h;
- if(fuoco){const b=$('#scena button:not([disabled]),#scena a');(b||$('#scena')).focus({preventScroll:true});
-  if(innerWidth<=800){const r=$('#lato').getBoundingClientRect();if($('#scena').getBoundingClientRect().bottom>innerHeight)scrollBy({top:Math.min(r.top-8,$('#scena').getBoundingClientRect().bottom-innerHeight+16),behavior:quieto?'auto':'smooth'})}}}
-const classe=p=>{const v={};p.forEach(([c,n])=>v[c]=(v[c]||0)+n);return Object.keys(v).sort((a,b)=>v[b]-v[a])[0]};
-const soglia=(c,err=0)=>Math.max(2,(c===S.c?3:4)-err);
-const serve=(c,err)=>`Vinci con ${soglia(c,err)} o più`;
-const titolo=()=>S.vinti.length===FINE_N?'Archivista Supremo':S.vinti.length>=8?'Funzionario di Ventura':'Avventuriero in Trasferta';
-const punteggio=()=>`Titolo: ${titolo()}. Bottino ${S.vinti.length} su ${FINE_N}, ${S.tiri} tiri di dado, ${S.caffe===1?'una pausa caffè':S.caffe+' pause caffè'}.`;
-function giro(h,p,extra){scena={t:'giro',h,p,extra};pannello()}
-const DOVE={G:'nella Sala del Consiglio',O:"nell'Officina",T:'nella Taverna',L:'nella Biblioteca, sopra l\'Officina',C:'nel corridoio centrale'};
-const ENTRA={
- L:['La Biblioteca','Scaffali fino al soffitto. Uno dei libri sta già parlando.'],
- D:['La tana del drago','Post-it ovunque. In mezzo, qualcosa di grande sospira.'],
- X:['La stanza segreta','Un tavolo, una scacchiera, un pedone che ti guarda dal basso in alto.'],
- O:['L\'Officina','Odore di saldatore e tre problemi che ti fissano.'],
- T:['La Taverna','Il fuoco è acceso, i dadi sono sul tavolo.'],
- C:['Il corridoio','Collega tutto con tutto. A nord c\'è una porta calda. Prima, però, qualcosa squilla.'],
- G:['La Sala del Consiglio','Sedie di velluto, un ordine del giorno infinito.'],
- I:['L\'Ingresso','Il Custode ti fa un cenno.']};
+/* ================= Disegno ================= */
+function misura(){const r=$('#gioco').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,3);if(!r.width)return;
+ const px=Math.max(1,Math.min(r.width*d/166,r.height*d/172));scala=Math.max(1,Math.round(px));vw=Math.ceil(r.width*d/scala);vh=Math.ceil(r.height*d/scala);
+ if(vw>430){scala=Math.ceil(r.width*d/430);vw=Math.ceil(r.width*d/scala);vh=Math.ceil(r.height*d/scala)}
+ tela.width=vw;tela.height=vh;tela.style.width=vw*scala/d+'px';tela.style.height=vh*scala/d+'px';dpr=d}
+let dpr=1, alza=0;
+const BX=()=>vw<230?vw-58:Math.round(vw*.66); // posizione del drago sullo schermo
+const MAT={0:'111101101101111',1:'010110010010111',2:'111001111100111',3:'111001111001111',4:'101101111001001',5:'111100111001111',6:'111100111101111',7:'111001010010010',8:'111101111101111',9:'111101111001111'};
+const numero=(n,x,y)=>{for(const c of String(n)){[...MAT[c]].forEach((v,i)=>{if(v==='1'){g.fillStyle='#1a1024';g.fillRect(x+i%3*2+1,y+(i/3|0)*2+1,2,2)}});[...MAT[c]].forEach((v,i)=>{if(v==='1'){g.fillStyle='#fbf4e4';g.fillRect(x+i%3*2,y+(i/3|0)*2,2,2)}});x+=8}};
+function cielo(R,cam,rk){const n=R.cielo.length,alt=gy+6;R.cielo.forEach((c,i)=>{const y=Math.round(alt*(i/n)),y2=Math.round(alt*((i+1)/n));g.fillStyle=c;g.fillRect(0,y,vw,y2-y+1);if(i){g.fillStyle=R.cielo[i-1];for(let k=0;k<3;k++)for(let x=(k&1)*2;x<vw;x+=4+k*2)g.fillRect(x,y+k*2,2,1)}});
+ g.fillStyle='#fbf4e4';for(let i=0;i<34;i++){const x=(i*73.7)%vw,y=(i*41.3)%(alt*.5);if((i+(tempo*1.500|0))%7)g.fillRect(x|0,y|0,1,1)}
+ if(rk!=='sviluppatore'){const mx=vw*.74-cam*.02%40|0,my=Math.max(58,alt*.24)|0;disco(g,R.luce+'33',mx,my,22);disco(g,'#fbf0d0',mx,my,15);disco(g,'#e8d0b0',mx-5,my-3,3);disco(g,'#e8d0b0',mx+5,my+5,4)}}
+function disegna(){
+ const rk=G?G.rk:P.prof?regnoAttuale():'dirigente',va=G?G.va:varianteAttuale(),R=tinta(rk,va),F=regno(rk,va),largo=vw>vh*1.150;
+ if(modo==='corsa'||modo==='caduto'||modo==='pausa'){const b=Math.round(vh*(largo?.76:.7)),su=Math.max(0,G.y+74-b);alza+=(su-alza)*.1;gy=Math.round(b+alza)} // la vista sale con l'eroe
+ else{const p=$('#pannello').getBoundingClientRect(),q=$('#gioco').getBoundingClientRect();gy=innerWidth>=900?Math.round(vh*.76):Math.round(Math.max(56,(p.top-q.top)*dpr/scala-9))}
+ const cam=G?Math.round(G.x-vw*(vw<230?.2:.26)):Math.round(quieto?0:tempo*14);
+ g.setTransform(1,0,0,1,0,0);cielo(R,cam,rk);if(G&&G.scossa>0&&!quieto)g.translate(Math.random()*4-2|0,Math.random()*4-2|0);
+ F.strati.forEach((c,i)=>{const o=-Math.round(cam*[.08,.2,.42][i])%LW;for(let x=o-(o>0?LW:0);x<vw;x+=LW)g.drawImage(c,x,gy-LH+[4,8,12][i])});
+ if(rk==='sviluppatore'){g.fillStyle=R.near;for(let i=0;i<vw/14+2;i++){const k=Math.floor(cam*.3/14)+i,h=8+(k*37%23+23)%23;poli(g,R.near,[[i*14-(cam*.3%14)-2,-1],[i*14+6-(cam*.3%14),h+(vh>250?22:0)],[i*14+15-(cam*.3%14),-1]])}}
+ // particelle sospese: lucciole o scintille
+ for(let i=0;i<16;i++){const x=((i*57-cam*.6+Math.sin(tempo+i)*9)%vw+vw)%vw,y=gy-12-((i*31+(rk==='sviluppatore'?tempo*16:Math.sin(tempo*.8+i)*8))%(gy*.6)+gy*.6)%(gy*.6);g.fillStyle=i%3?R.luce:'#fbf4e4';g.fillRect(x|0,y|0,1+(i%4===0),1+(i%4===0))}
+ if(va===2)for(let i=0;i<46;i++){g.fillStyle='#ffffff';g.fillRect((((i*47-cam*.8+Math.sin(tempo+i)*6)%vw)+vw)%vw|0,(i*31+tempo*(22+i%3*9))%(gy+10)|0,1+(i%3===0),1+(i%3===0))}
+ const Y=y=>Math.round(gy-y), i0=Math.floor(cam/T);
+ for(let i=i0;i<=i0+vw/T+1;i++){const h=G?(i<0?0:i>=G.col.length?0:G.col[i]):0,X=i*T-cam;
+  if(h===null){const y=gy+30;g.fillStyle=R.near;g.fillRect(X,gy+4,T,vh);g.fillStyle=R.fondo;g.fillRect(X,y,T,vh);g.fillStyle=R.luce;for(let k=0;k<4;k++)if((k+i+(tempo*5|0))%3===0)g.fillRect(X+k*4,y,4,1);continue}
+  const y=gy-h*T,cas=(i*31%7+7)%7;g.drawImage(F.t.cima[cas%3],X,y);for(let v=y+T,k=1;v<vh;v+=T,k++)g.drawImage(F.t.pieno[(cas*3+k*5)%5],X,v);
+  if(G){const L=i>0&&i<G.col.length?G.col[i-1]:0,D=i+1<G.col.length?G.col[i+1]:0;g.fillStyle='#1a1024';if(L===null||L<h)g.fillRect(X,y,1,L===null?vh:(h-L)*T);if(D===null||D<h)g.fillRect(X+T-1,y,1,D===null?vh:(h-D)*T)}
+  if(cas===3&&(i%5)){g.fillStyle=R.top[0];if(rk==='giocatore'){g.fillRect(X+4,y-4,1,4);g.fillRect(X+6,y-6,1,6);g.fillRect(X+8,y-3,1,3);g.fillStyle='#d03850';g.fillRect(X+5,y-7,3,2)}else{g.fillRect(X+4,y-2,3,2);g.fillRect(X+8,y-1,2,1)}}}
+ // ombra verso il fondo
+ for(let k=0;k<5;k++){g.fillStyle='rgba(14,8,28,.16)';g.fillRect(0,gy+26+k*14,vw,vh)}
+ if(!G){ // scena del menu: il Custode accanto al fuoco
+  const X=innerWidth>=900?Math.round(vw*.24):Math.round(vw*.5);g.drawImage(mostri.custode,X-26,gy-16);const f=tempo*8|0;poli(g,'#5c3420',[[X+6,gy],[X+8,gy-3],[X+24,gy-3],[X+26,gy]]);
+  for(const [c,w,h] of [['#d03850',7,14],['#f88038',5,10],['#ffe890',2,6]])poli(g,c,[[X+16-w,gy-3],[X+15-w/2+(f%2),gy-3-h*.6],[X+16+(f%3)-1,gy-4-h-(f%2)*2],[X+17+w/2,gy-3-h*.6],[X+17+w,gy-3]]);
+  if(P.prof||risposte.length===4){const pr=P.prof;if(pr)g.drawImage(eroi[pr.eroe][1],X+34,gy-16)}return}
+ for(const p of G.plat){const X=Math.round(p.x-cam),y=Y(p.y);if(X>vw+10||X+p.w<-10)continue;g.fillStyle='#1a1024';g.fillRect(X-1,y-1,p.w+2,11);g.fillStyle=R.fill[2];g.fillRect(X,y,p.w,9);g.fillStyle=R.fill[1];g.fillRect(X,y+6,p.w,3);for(let k=8;k<p.w;k+=16)g.fillRect(X+k,y+3,1,6);
+  g.fillStyle=R.top[1];g.fillRect(X,y,p.w,4);g.fillStyle=R.top[0];g.fillRect(X,y,p.w,2);if(p.mov){g.fillStyle=R.luce;g.fillRect(X+(p.w>>1)-2,y+10,4,2);g.fillRect(X+(p.w>>1)-1,y+12,2,2)}else{poli(g,R.fill[1],[[X+6,y+9],[X+p.w-6,y+9],[X+p.w-12,y+13],[X+12,y+13]])}}
+ for(const e of G.ent){if(e.via)continue;const X=Math.round(e.x-cam),y=Y(e.y+(e.oy||0));if(X<-30||X>vw+30)continue;
+  if(e.t==='gemma')g.drawImage(gemma[(tempo*4+e.x*.05|0)%4===0?1:0],X-3,y-6);
+  else if(e.t==='blocco'){const Z=y-16-Math.round(Math.sin(e.urto/.2*Math.PI)*5);g.fillStyle='#1a1024';g.fillRect(X-8,Z,16,16);g.fillStyle=e.usato?R.fill[1]:'#50b8a0';g.fillRect(X-7,Z+1,14,14);g.fillStyle=e.usato?R.fill[0]:'#286858';g.fillRect(X-7,Z+12,14,3);g.fillRect(X+5,Z+1,2,14);
+   if(!e.usato){g.fillStyle='#98f0f0';g.fillRect(X-7,Z+1,12,1);poli(g,(tempo*3|0)%2?'#ffe890':'#ffc848',[[X-1,Z+3],[X+4,Z+8],[X-1,Z+13],[X-6,Z+8]]);g.fillStyle='#1a1024';g.fillRect(X-2,Z+6,2,4)}}
+  else if(e.t==='spine')for(let k=0;k<e.w;k+=7){poli(g,'#1a1024',[[X+k-1,y],[X+k+3.500,y-13],[X+k+8,y]]);poli(g,'#b8c0d0',[[X+k,y],[X+k+3.500,y-11],[X+k+7,y]]);poli(g,'#707890',[[X+k+4,y],[X+k+4,y-9],[X+k+7,y]])}
+  else if(e.t==='mob'){const s=mostri[e.s],b=(tempo*5+e.x|0)%2;g.drawImage(s,X-s.width/2|0,y-s.height+(e.s==='spettro'?-3+Math.sin(tempo*4)*2|0:b?0:1)+(e.s==='osso'?0:0))}
+  else if(e.t==='pip')g.drawImage(mostri['pip'+((tempo*8|0)%2)],X-6,y-8);
+  else if(e.t==='palla'){const f=(tempo*12|0)%2;disco(g,'#841c3c',X,y-6,6);disco(g,'#f88038',X-1,y-6,4+f);disco(g,'#ffe890',X-2,y-6,2);g.fillStyle='#f88038';g.fillRect(X+6,y-9+f*2,4,2);g.fillRect(X+8,y-5,5,1)}
+  else if(e.t==='rel'){const s=reliquie[e.id],o=Math.sin(tempo*3)*3|0;poli(g,'#ffd07030',[[X-9,y+24],[X-14,-10],[X+14,-10],[X+9,y+24]]);disco(g,'#ffd07055',X,y-6+o,12);g.drawImage(s,X-s.width/2|0,y-11+o);g.fillStyle=R.top[1];g.fillRect(X-8,Y(0)-5,16,5);g.fillStyle=R.top[0];g.fillRect(X-9,Y(0)-6,18,2)}}
+ if(!G.drago){const X=Math.round(G.fine+70-cam),y=gy;if(X<vw+40){for(let k=3;k>0;k--){g.fillStyle=['#fbf4e4','#98f0f0','#5888d8'][k-1];const w=5+k*3+(Math.sin(tempo*5+k)*1.500|0);g.fillRect(X-w,y-34-k*2,w*2,34+k*2)}
+  for(const s of [-1,1]){g.fillStyle='#1a1024';g.fillRect(X+s*18-5,y-44,10,44);g.fillStyle=R.top[1];g.fillRect(X+s*18-4,y-43,8,43);g.fillStyle=R.top[0];g.fillRect(X+s*18-4,y-43,2,43);g.fillStyle=R.luce;for(let k=0;k<3;k++)g.fillRect(X+s*18,y-34+k*11,2,4)}
+  g.fillStyle='#1a1024';g.fillRect(X-27,y-54,54,12);g.fillStyle=R.top[1];g.fillRect(X-26,y-53,52,10);g.fillStyle=R.top[0];g.fillRect(X-26,y-53,52,3);poli(g,'#ffc848',[[X,y-60],[X+6,y-49],[X,y-43],[X-6,y-49]])}}
+ const DR=P.liv===TOT||G.fatto===TOT?4:(((G.fatto||P.liv)/5|0)-1)%4;
+ const B=G.boss;if(B){const X=Math.round(BX()+B.px),y=gy-62+(Math.sin(tempo*3)*4|0)-(B.vinto?B.vinto*36:0)|0;g.drawImage(drago(Math.max(0,DR))[(tempo*(B.vinto?9:4)|0)%2],X,y);const c=B.pross-B.t;if(!B.vinto&&c<.6&&c>0&&B.n<B.tot){disco(g,'#f88038',X+4,y+24,2+(1-c/.6)*5|0);disco(g,'#ffe890',X+4,y+24,1+(1-c/.6)*2|0)}}
+ for(const p of G.polvere){g.fillStyle=p.c;g.fillRect(p.x-cam|0,Y(p.y),2,2)}
+ const c0=G.comp[0]||[G.x-14,G.y];g.drawImage(compagni[P.prof.comp],Math.round(c0[0]-cam-13),Y(c0[1]+24)+(Math.sin(tempo*6)*2|0));
+ if(!(G.inv>0&&(tempo*14|0)%2)&&modo!=='caduto'){const q=!G.terra?3:modo==='corsa'?[0,1,2,1][(tempo*11|0)%4]:1;g.drawImage(eroi[P.prof.eroe][q],Math.round(G.x-cam)-9,Y(G.y)-16);
+  if(!G.terra&&P.prof.dono==='sviluppatore'&&G.salti===2){g.fillStyle='#f88038';g.fillRect(Math.round(G.x-cam)-13,Y(G.y)-10,5,2);g.fillRect(Math.round(G.x-cam)-15,Y(G.y)-12,5,2)}}
+ if(G.lampo>0){g.fillStyle=`rgba(255,240,200,${Math.min(.5,G.lampo)})`;g.fillRect(0,0,vw,vh)}
+ g.setTransform(1,0,0,1,0,0);
+ for(let i=0;i<G.maxC;i++)g.drawImage(i<G.cuori?cuore:cuoreV,6+i*9,6);g.drawImage(gemma[0],6,17);numero(G.gemme,15,16);
+ const w=Math.min(96,vw-16),q=Math.min(1,G.x/G.fine),y0=31;g.fillStyle='#1a1024';g.fillRect(6,y0,w+2,5);g.fillStyle='#54407c';g.fillRect(7,y0+1,w,3);g.fillStyle='#ffc848';g.fillRect(7,y0+1,w*q|0,3);{const e=G.ent.find(e=>e.t==='rel');g.fillStyle=e.via?'#fbf4e4':'#1a1024';g.fillRect(6+w*e.x/G.fine|0,y0-1,2,7)}}
 
-/* ---------- Azioni ---------- */
-function incontra(q){
- if(q.tipo==='custode')scena={t:'custode'};
- else if(q.tipo==='drago')scena=S.drago?{t:'fine'}:{t:'drago',err:0};
- else scena={t:'incontro',i:q.i,err:0};
- pannello(true)}
-function tira(poi){
- occupato=true;S.tiri++;const d=1+Math.floor(Math.random()*6);
- const fine=()=>{clearInterval(passo);occupato=false;poi(d);salva()};
- if(quieto)return fine();
- let n=0;passo=setInterval(()=>{const e=$('#dado svg');if(e)e.outerHTML=faccia(1+(n*5+d)%6);if(++n>8)fine()},80)}
-function perde(){S.cuori--;if(S.cuori>0)return 'Perdi un punto di pazienza, ma hai capito il trucco.';S.cuori=5;S.caffe++;return 'Pazienza finita: pausa caffè. Torni come nuovo.'}
-function affronta(n){
- const s=scena,i=s.i,min=soglia(i.a[n][1],s.err);scena={t:'tiro',i};pannello();
- tira(d=>{if(d>=min){S.vinti.push(i.id);if(i.id==='note')S.segreta=true;scena={t:'premio',i,dado:d}}
-  else scena={t:'incontro',i,err:s.err+1,dado:d,esito:`${d}, non basta. ${perde()}`};
-  mappa();pannello(true)})}
-function affrontaDrago(){
- const s=scena,min=Math.max(2,3-(s.err||0));scena={t:'tiro'};pannello();
- tira(d=>{if(d>=min){S.drago=true;scena={t:'fine'}}else scena={t:'drago',err:(s.err||0)+1,dado:d,esito:`${d}. Il drago apre altre dieci richieste. ${perde()}`};
-  mappa();pannello(true)})}
-function via(){
- const manca=INC.filter(i=>!S.vinti.includes(i.id)).length;
- giro(S.drago?'Il drago dorme':'Dove vai?',S.drago?(manca?`Restano ${manca===1?'un progetto':manca+' progetti'} da trovare. Tocca il tesoro per rivedere il finale.`:'Hai trovato tutto. Tocca il tesoro per rivedere il finale.')
-  :S.vinti.length>=SERVONO?'Hai abbastanza bottino per il drago: la sua porta è in cima al corridoio.':'Tocca una casella per muoverti, o usa le frecce. Vai addosso a un personaggio per incontrarlo.');
- $('#mappa').focus({preventScroll:true})}
-function entra(){
- const c=at(S.x,S.y),v=c==='+'||c==='?'?[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>at(S.x+a,S.y+b)).filter(k=>/[A-Z]/.test(k)):[c];
- const nuove=v.filter(k=>!S.vis.includes(k));S.vis.push(...nuove);
- if(nuove.length)giro(...ENTRA[nuove[0]])}
-function muovi(dx,dy){ // vero se si è mosso
- if(!S.c||occupato)return false;
- const x=S.x+dx,y=S.y+dy,c=at(x,y);
- if(c==='#')return false;
- if(c==='?'&&!S.segreta){S.segreta=true;mappa();giro('Toc toc','La parete suona a vuoto. C\'è una porta!');salva();return false}
- const q=chi(x,y);if(q){incontra(q);return false}
- S.x=x;S.y=y;if(['incontro','drago','custode','premio','fine','profilo'].includes(scena.t))via();
- entra();mappa();salva();return true}
-function strada(tx,ty){ // BFS sulle caselle note, i personaggi bloccano tranne l'arrivo
- const k=(x,y)=>x+y*15,da={[k(S.x,S.y)]:null},coda=[[S.x,S.y]];
- while(coda.length){const [x,y]=coda.shift();
-  if(x===tx&&y===ty){const r=[];let p=[x,y];while(da[k(...p)]){const q=da[k(...p)];r.unshift([p[0]-q[0],p[1]-q[1]]);p=q}return r}
-  for(const [a,b] of [[0,-1],[0,1],[-1,0],[1,0]]){const X=x+a,Y=y+b,arrivo=X===tx&&Y===ty;
-   if(k(X,Y) in da||!(vede(X,Y)||(arrivo&&at(X,Y)==='?'&&vede(X,Y+1)))||(chi(X,Y)&&!arrivo))continue;
-   da[k(X,Y)]=[x,y];coda.push([X,Y])}}
- return null}
-function vai(tx,ty){
- clearInterval(passo);const r=strada(tx,ty);if(!r||!r.length)return;
- if(quieto){for(const m of r)if(!muovi(...m))break;return}
- const uno=()=>{const m=r.shift();if(!m||!muovi(...m))clearInterval(passo)};uno();if(r.length)passo=setInterval(uno,110)}
-function rispondi(n){
- const s=scena;
- if(s.n<3){scena={t:'inizio',n:s.n+1,punti:[...s.punti,[DOMANDE[s.n].r[n][1],DOMANDE[s.n].peso]]};return pannello(true)}
- const c=classe(s.punti),m=s.punti[2][0],id=META[m].r[n][1],i=INC.find(i=>i.id===id),st=at(i.x,i.y);
- S=nuovo();S.c=c;S.motivo=m;[S.x,S.y]=PARTENZA[st];S.vis=[st];S.rotta=[...new Set([id,CLASSI[c].rotta.find(k=>k!==id),...CLASSI[m].rotta])].slice(0,3);
- scena={t:'profilo'};mappa();salva();pannello(true)}
+/* ================= Pannelli ================= */
+function pannello(h,fuoco=true){$('#avviso').style.display='none';const p=$('#pannello');p.hidden=false;p.innerHTML=h;p.scrollTop=0;if(fuoco)(p.querySelector('.primo')||p.querySelector('button')||p).focus({preventScroll:true})}
+function domanda(fuoco){const n=risposte.length,d=n===3?META[risposte[2]]:DOMANDE[n];modo='menu';G=null;
+ pannello(`${n?`<p class="dim">Domanda ${n+1} di 4</p>`:'<h2>La corsa di Giovanni</h2><p class="dim">"Quattro domande, viandante. Dalle risposte nascerà chi correrà per te."</p>'}<p class="dom">${d.q}</p><div class="scelte">${d.r.map(([t],i)=>`<button type="button" data-r="${i}">${t}</button>`).join('')}</div>${n?'<div class="fila"><button type="button" data-a="indietro">Torna alla domanda prima</button></div>':''}`,fuoco)}
+function profilo(){const p=P.prof,D=DONI[p.dono];modo='menu';G=null;
+ const voce=(im,a,b)=>`<li><img src="${url(im)}" alt=""><span><small>${a}</small>${b}</span></li>`;
+ pannello(`<div class="eroe"><img src="${url(eroi[p.eroe][1])}" alt=""><div><h2>${CLASSI[p.eroe].n}</h2><p>${CLASSI[p.eroe].d}</p></div></div>
+ <ul class="dote">${voce(compagni[p.comp],'Ti accompagna',COMP[p.comp][1])}${voce(sprite(D[2]),D[1],D[0])}${voce(mostri[REGNI[regnoAttuale()].mob[0]],'Attraversi',nomeRegno())}${voce(reliquie[reliquia(P.liv)],'Cerchi',INC[reliquia(P.liv)].p)}</ul>
+ <p>${DITO?'Tocca lo schermo':'Premi spazio o clicca'} per saltare, tieni premuto per salire più in alto. Colpisci i blocchi da sotto e salta in testa ai nemici.</p>
+ <div class="fila"><button type="button" class="primo" data-a="corri">${P.liv>1?"Gioca il livello "+P.liv:"Corri"}</button>${P.max>1?'<button type="button" data-a="livelli">Scegli il livello</button>':""}<button type="button" data-a="rifai">Rispondi di nuovo</button></div>`)}
+const scelta=(si)=>`<p class="dom">Vuoi continuare a giocare o vedere i progetti?</p><div class="scelte">${si}<button type="button" class="primo" data-a="progetti">Vedi i progetti</button>${P.max>1?'<button type="button" data-a="livelli">Scegli il livello</button>':''}</div>`;
+function pannelloFine(){elenco();const n=P.trovati.length,tot=Object.keys(INC).length,i=INC[G.rel[0]];
+ if(G.fatto===TOT)return pannello(`<h2>Hai superato tutti i 100 livelli</h2><p>Il Drago d'Oro si è arreso. ${CLASSI[P.prof.eroe].n} può riposare, con ${P.gemme} gemme nella sacca.</p>${scelta('<button type="button" data-a="corri">Rigioca il livello 100</button>')}`);
+ pannello(`<h2>Livello ${G.fatto} superato</h2><p>${G.drago?'Il drago è fuggito. ':''}Hai trovato <b class="oro">${i.p}</b>. ${i.b}.</p><p class="dim">Reliquie ${n} su ${tot}, gemme ${G.gemme}. ${P.liv%5===1?'Si apre un nuovo regno: '+nomeRegno()+'.':conDrago()?'Al prossimo livello ti aspetta un drago.':''}</p>${scelta(`<button type="button" data-a="corri">Continua: livello ${P.liv}</button>`)}`)}
+function pannelloCaduto(){elenco();pannello(`<h2>Sei caduto al livello ${P.liv}</h2><p>${G.presi.length?`Conservi ${INC[G.presi[0]].p}, e puoi ripartire da lì.`:'La strada è ancora lì.'}</p>${scelta(`<button type="button" data-a="riprendi">${G.presi.length?'Continua dalla reliquia':'Riprova il livello'}</button>`)}`)}
+function pannelloLivelli(){modo=modo==='pausa'?'pausa':'menu';if(modo==='menu')G=null;pannello(`<h2>Scegli il livello</h2><p class="dim">Hai raggiunto il livello ${P.max}. Ogni cinque livelli c'è un drago e poi cambia il regno.</p><div class="griglia">${Array.from({length:TOT},(_,i)=>`<button type="button" data-l="${i+1}" ${i+1>P.max?'disabled':''} class="${i+1===P.liv?'primo':''} ${(i+1)%5?'':'dr'}" aria-label="Livello ${i+1}${(i+1)%5?'':', drago'}">${i+1}</button>`).join('')}</div>`)}
+function riprendi(){G.ent=G.ent.filter(e=>e.t!=='palla');Object.assign(G,{x:G.boss?G.fine-60:G.check,y:0,vy:0,cuori:G.maxC,inv:2,terra:true,salti:0,boss:null,comp:[],scossa:0});G.y=suolo(G.x)||0;modo='corsa';$('#pannello').hidden=true;$('#gioco').classList.add('corre');tela.focus({preventScroll:true})}
+function pausa(){if(modo!=='corsa')return;modo='pausa';$('#gioco').classList.remove('corre');pannello(`<h2>Pausa, livello ${P.liv}</h2><div class="scelte"><button type="button" class="primo" data-a="continua">Riprendi</button><button type="button" data-a="progetti">Vedi i progetti</button>${P.max>1?'<button type="button" data-a="livelli">Scegli il livello</button>':""}<button type="button" data-a="rifai">Rispondi di nuovo alle domande</button></div>`)}
+function elenco(){const mie=P.prof?[...new Set([P.prof.meta,...CLASSI[P.prof.eroe].r])].slice(0,3):[],ord=[...new Set([...mie,...Object.keys(INC)])];
+ $('#elenco').innerHTML=ord.map(id=>{const i=INC[id];return `<li><img src="${url(reliquie[id])}" alt=""><div><b>${i.p}</b>${mie.includes(id)?' <em>scelto per te</em>':P.trovati.includes(id)?' <em>trovato</em>':''}<p>${i.d}</p><p>${i.l.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(', ')}</p></div></li>`}).join('');
+ const m=P.prof&&({dirigente:'dash',sviluppatore:'nonna',giocatore:'4ad'}[P.prof.eroe]||P.prof.meta);$('#inviti').innerHTML=[...INVITI].sort((a,b)=>(b[0]===m)-(a[0]===m)).map(([k,t,u])=>`<a class="btn ${m&&k===m?'primo':''}" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}
 
-/* ---------- Eventi ---------- */
-$('#mappa').addEventListener('click',e=>{
- if(!S.c||occupato)return;const r=$('#mappa').getBoundingClientRect();
- vai(Math.floor((e.clientX-r.left)/r.width*15),Math.floor((e.clientY-r.top)/r.height*14))});
-addEventListener('keydown',e=>{
- if(e.ctrlKey||e.metaKey||e.altKey)return;
- const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[e.key];
- if(!m||!S.c||!(document.activeElement===document.body||$('.quaderno').contains(document.activeElement)))return;
- e.preventDefault();if(occupato)return;clearInterval(passo);muovi(...m)});
-$('#scena').addEventListener('click',async e=>{
- const b=e.target.closest('button');if(!b||occupato)return;const d=b.dataset;
- if(d.risposta)rispondi(+d.risposta);else if('indietro' in d){scena={t:'inizio',n:scena.n-1,punti:scena.punti.slice(0,-1)};pannello(true)}
- else if('rifai' in d)$('#ricomincia').click();else if(d.tiro)affronta(+d.tiro);else if('drago' in d)affrontaDrago();else if('via' in d)via();
- else if('copia' in d){const u=location.hostname.endsWith('github.io')?location.href.split('#')[0]:'https://github.com/giovannidad';
-  const t=`Ho battuto il Drago del Backlog. ${punteggio()} ${u}`;
-  try{await navigator.clipboard.writeText(t);$('#copiato').textContent='Copiato.'}catch{$('#copiato').textContent=t}}});
-$('#ricomincia').addEventListener('click',()=>{clearInterval(passo);occupato=false;S=nuovo();scena={t:'inizio',n:0,punti:[]};salva();mappa();pannello()});
-$('#elenco').innerHTML=INC.map(i=>`<li>${ico(i.s)}<div><b>${i.p}</b><p>${i.d}</p><p>${i.l.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(', ')}</p></div></li>`).join('');
+/* ================= Eventi ================= */
+$('#pannello').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {r,a,l}=b.dataset;if(l){P.liv=+l;salva();return parti()}
+ if(r!==undefined){const n=risposte.length,d=n===3?META[risposte[2]]:DOMANDE[n];risposte.push(d.r[+r][1]);
+  if(risposte.length<4)return domanda(true);
+  const [comp,dono,m,meta]=risposte;P={...P,prof:{eroe:m,comp,dono,regno:m,meta}};risposte=[];salva();elenco();return profilo()}
+ if(a==='indietro'){risposte.pop();domanda(true)}
+ if(a==='rifai'){risposte=[];P.prof=null;salva();elenco();domanda(true)}
+ if(a==='corri')parti();if(a==='livelli')pannelloLivelli();if(a==='riprendi')riprendi();if(a==='continua'){modo='corsa';$('#pannello').hidden=true;$('#gioco').classList.add('corre');tela.focus({preventScroll:true})}
+ if(a==='progetti')$('#progetti').scrollIntoView({behavior:quieto?'auto':'smooth'})});
+tela.addEventListener('pointerdown',e=>{if(modo==='corsa'){e.preventDefault();premi()}});
+for(const k of ['pointerup','pointercancel','blur'])addEventListener(k,lascia);addEventListener('keyup',lascia);
+tela.addEventListener('contextmenu',e=>e.preventDefault());
+tela.addEventListener('touchstart',e=>{if(modo==='corsa')e.preventDefault()},{passive:false});
+addEventListener('keydown',e=>{if(e.repeat&&modo==='corsa'&&[' ','ArrowUp'].includes(e.key))return e.preventDefault();
+ if(modo==='corsa'&&[' ','ArrowUp','w'].includes(e.key)&&!e.target.closest?.('#alto')){e.preventDefault();premi()}if(e.key==='Escape'||e.key==='p')pausa()});
+$('#pausa').addEventListener('click',pausa);$('#alto a').addEventListener('click',pausa);
+$('#torna').addEventListener('click',e=>{e.preventDefault();scrollTo({top:0,behavior:quieto?'auto':'smooth'})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pausa()});
+new ResizeObserver(misura).observe($('#gioco'));
 
-/* ---------- Avvio ---------- */
-const avvia=d=>{
- try{const v=d&&d.x?d:JSON.parse(localStorage.getItem(K));if(v&&CLASSI[v.c]&&Array.isArray(v.vis)&&Array.isArray(v.vinti))S={...nuovo(),...v}}catch{}
- mappa();if(S.c)giro('Bentornato','La partita riprende da dove eri rimasto. Tocca una casella per muoverti, o usa le frecce.');else pannello()};
-const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
-if(hot?.ready)hot.ready(avvia);else avvia(hot?.data);
+/* ================= Avvio ================= */
+// Installazione: solo dove il sito è ospitato davvero (GitHub Pages o prova locale)
+if('serviceWorker' in navigator&&/(\.github\.io|^localhost|^127\.0\.0\.1)$/.test(location.hostname)){
+ navigator.serviceWorker.register('sw.js').catch(()=>{});let invito=null;const inst=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();invito=e;$('#installa').hidden=false});
+ addEventListener('appinstalled',()=>{$('#installa').hidden=true;invito=null});
+ $('#installa').addEventListener('click',async()=>{if(!invito)return;invito.prompt();await invito.userChoice;invito=null;$('#installa').hidden=true});
+ if(!inst&&navigator.standalone===false)$('#comeinst').hidden=false}
+let prec=0,resto=0;
+function ciclo(t){requestAnimationFrame(ciclo);const d=Math.min(.05,(t-prec)/1000||0);prec=t;
+ if(scrollY>innerHeight)return;resto+=d;while(resto>1/120){resto-=1/120;if(modo!=='pausa')avanza(1/120)}disegna()}
+g.imageSmoothingEnabled=false;misura();elenco();
+if(P.prof)profilo();else domanda(false);
+requestAnimationFrame(ciclo);
 }
 </script>
 </body>
