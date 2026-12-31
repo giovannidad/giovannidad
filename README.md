@@ -37,4 +37,4 @@ Per tutto il resto mi trovi su [giovannidaddabbo.com](https://www.giovannidaddab
 
 ---
 
-**In English:** I run IT systems and data protection in the Italian public sector, and I build Android apps and tabletop RPG tools in my spare time. Issues, ideas and pull requests are welcome, in English or Italian.
+**In English:** I run IT systems and data protection in the Italian public sector, and I build Android apps and tabletop RPG tools in my spare time. Issues, ideas and pull requests are welcome, in English or Italian. You can also [play my projects as a fantasy platformer](https://giovannidad.github.io/giovannidad/?lang=en).
