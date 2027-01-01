@@ -28,9 +28,57 @@ const CONTENUTI = {
     { giorno: 15, mese: 8, costume: 'mare', augurio: ['Buon Ferragosto!', 'Happy Ferragosto!'] }
   ],
 
-  /* Curriculum: finché l'elenco è vuoto, la sezione non compare. Esempio di voce:
-     { periodo: '2020 - oggi', titolo: ['Ruolo', 'Role'], dove: ['Ente', 'Organisation'], testo: ['Che cosa hai fatto.', 'What you did.'] } */
-  cv: [],
+  /* Curriculum: compare sotto i progetti. "periodo" è un testo, oppure una coppia [italiano, inglese]. */
+  cv: [
+    { periodo: ['dal 2025', 'since 2025'], titolo: ['Funzionario responsabile dei sistemi informativi', 'IT Systems Manager'], dove: ['Comune di Terlizzi (BA)', 'Municipality of Terlizzi, Italy'],
+      testo: ["Gestione e sviluppo dell'infrastruttura digitale del Comune, sicurezza dei sistemi, progetti di transizione digitale finanziati dal PNRR.", "Running and developing the town's digital infrastructure, systems security, and digital transition projects funded by Italy's recovery plan (PNRR)."] },
+    { periodo: '2025', titolo: ['Project manager tecnico', 'Technical Project Manager'], dove: ['Dyrecta Lab, Conversano', 'Dyrecta Lab, Conversano'],
+      testo: ['Coordinamento di progetti che integrano hardware e software, in telemedicina, IoT e cybersecurity.', 'Coordinating projects that combine hardware and software, in telemedicine, IoT and cybersecurity.'] },
+    { periodo: '2010 - 2024', titolo: ['Da sviluppatore full stack a project manager', 'From full-stack developer to project manager'], dove: ['Rhubbit, Bari', 'Rhubbit, Bari'],
+      testo: ["Siti e plugin WordPress, backend PHP e frontend React per clienti in Italia e nel Regno Unito. Poi analisi, business case e gestione di progetti con SCRUM. Tra questi, il passaggio al cloud di Omeco e due app per l'arte a Londra, con beacon e realtà aumentata.",
+        'WordPress sites and plugins, PHP back ends and React front ends for clients in Italy and the UK. Later, analysis, business cases and SCRUM project management, including the move to the cloud at Omeco and two art apps in London using beacons and augmented reality.'] },
+    { periodo: '2023 - 2024', titolo: ["Manager dell'innovazione", 'Innovation Manager'], dove: ['elenco Unioncamere', 'Unioncamere register, Italy'],
+      testo: ["Iscritto all'elenco nazionale dei manager dell'innovazione.", 'Listed in the national register of innovation managers.'] },
+    { periodo: '2011 - 2014', titolo: ['Sviluppatore VB.NET e Visual C++', 'VB.NET and Visual C++ Developer'], dove: ['Auriga, Bari', 'Auriga, Bari'],
+      testo: ["Componenti per la sicurezza del software bancario: strumenti per installare e inizializzare hardware con crittografia RSA.", 'Security components for banking software: tools to install and initialise hardware using RSA encryption.'] },
+    { periodo: '2009 - 2011', titolo: ['Sviluppatore Java e C#', 'Java and C# Developer'], dove: ['Bee Team per Praxis Calcolo, Roma', 'Bee Team for Praxis Calcolo, Rome'],
+      testo: ['Sistemi transazionali per Poste Italiane, Telecom Italia e Terna.', 'Transactional systems for Poste Italiane, Telecom Italia and Terna.'] },
+    { periodo: '2007 - 2009', titolo: ['Analista e sviluppatore C#', 'Analyst and C# Developer'], dove: ['SER & Practices (Università di Bari), poi Dataservice', 'SER & Practices (University of Bari), then Dataservice'],
+      testo: ["Ottimizzazione dei processi aziendali, piattaforme per domande di contributo, progetti di intelligenza artificiale per la produzione.", 'Business process optimisation, platforms for grant applications, and artificial intelligence projects for production.'] },
+    { periodo: '1999 - 2008', titolo: ['Laurea specialistica in Informatica, 110/110', "Master's degree in Computer Science, 110/110"], dove: ['Università degli Studi di Bari', 'University of Bari'],
+      testo: ['Preceduta dalla laurea di primo livello nello stesso ateneo (2005).', "After a bachelor's degree at the same university (2005)."] },
+    { periodo: '', titolo: ['Fuori dal lavoro', 'Outside work'], dove: ['montagna, fotografia, CrossFit', 'mountains, photography, CrossFit'],
+      testo: ["Socio del CAI e della FIAF. Ogni anno organizza una mostra con i circoli fotografici della provincia. Inglese: B2 in lettura e scrittura, B1 nel parlato.", 'Member of the Italian Alpine Club (CAI) and of the Italian federation of photography clubs (FIAF). He organises a yearly exhibition with the local clubs. English: B2 reading and writing, B1 speaking.'] }
+  ],
+
+  /* "Lo sapevi che...": una frase a caso dopo ogni livello superato, senza ripetizioni finché non sono uscite tutte.
+     Ogni frase continua le parole "Lo sapevi che" / "Did you know that". */
+  curiosita: [
+    ['nel 1999 Giovanni è arrivato terzo alle Olimpiadi di informatica di Melfi? Era l\'unico iscritto del suo liceo.', 'in 1999 Giovanni came third in the Computer Science Olympiad in Melfi? He was the only entrant from his school.'],
+    ['Giovanni ha scritto in meno di dieci giorni un software con cui la Provincia di Milano gestiva fondi per le famiglie?', 'Giovanni wrote, in under ten days, the software the Province of Milan used to manage funds for families?'],
+    ['Giovanni ha coordinato un\'app che mostrava le opere di una galleria di Londra in qualsiasi ambiente, con la realtà aumentata?', 'Giovanni coordinated an app that showed works from a London gallery in any real space, using augmented reality?'],
+    ['ad Art Style, a Londra, i visitatori seguivano una guida basata su piccoli trasmettitori? L\'app era di Giovanni e del suo team.', 'at Art Style in London, visitors followed a guide driven by tiny transmitters? The app was built by Giovanni and his team.'],
+    ['Giovanni ha lavorato alla sicurezza del software per le banche, su hardware che usa la crittografia RSA?', 'Giovanni worked on the security of banking software, on hardware that uses RSA encryption?'],
+    ['Giovanni ha sviluppato sistemi transazionali per Poste Italiane, Telecom Italia e Terna?', 'Giovanni developed transactional systems for Poste Italiane, Telecom Italia and Terna?'],
+    ['Giovanni ha portato nel cloud un\'azienda di macchine movimento terra, che è arrivata a trattare dieci volte più mezzi all\'anno?', 'Giovanni moved an earthmoving machinery company to the cloud, and it went on to handle ten times as many vehicles a year?'],
+    ['Giovanni lavorava a progetti di intelligenza artificiale per la produzione già tra il 2008 e il 2009?', 'Giovanni was already working on artificial intelligence projects for production between 2008 and 2009?'],
+    ['nel 2006 Giovanni ha insegnato informatica di base a persone con disabilità?', 'in 2006 Giovanni taught basic computing to people with disabilities?'],
+    ['Giovanni ha iniziato come sviluppatore web nel 2002, a Turi, mentre studiava all\'università?', 'Giovanni started out as a web developer in Turi in 2002, while still at university?'],
+    ['nel 2003 Giovanni ha cominciato a costruire un CMS in PHP e MySQL per il Lions Club di Conversano?', 'in 2003 Giovanni started building a CMS in PHP and MySQL for the Lions Club of Conversano?'],
+    ['Giovanni si è laureato in Informatica a Bari con 110 su 110?', 'Giovanni graduated in Computer Science in Bari with full marks, 110 out of 110?'],
+    ['Giovanni è socio del CAI? In montagna preferisce andare in compagnia.', 'Giovanni is a member of the Italian Alpine Club? He prefers the mountains in good company.'],
+    ['ogni anno Giovanni organizza una mostra con i circoli fotografici della provincia?', 'every year Giovanni organises an exhibition with the photography clubs of his province?'],
+    ['la fotografia per Giovanni è stata anche un lavoro, con Airbnb, e poi un progetto divulgativo, CorsoFotografico.com?', 'photography was also a job for Giovanni, with Airbnb, and later a teaching project, CorsoFotografico.com?'],
+    ['Giovanni ha contribuito a un podcast dedicato alla fotografia?', 'Giovanni contributed to a podcast about photography?'],
+    ['Giovanni pratica CrossFit? Non a livello agonistico: i draghi li lascia a te.', 'Giovanni does CrossFit? Not competitively: he leaves the dragons to you.'],
+    ['nei progetti SCRUM Giovanni ha ricoperto tutti e tre i ruoli: Product Owner, Scrum Master e sviluppatore?', 'in SCRUM projects Giovanni has filled all three roles: Product Owner, Scrum Master and developer?'],
+    ['Giovanni è stato iscritto all\'elenco dei manager dell\'innovazione di Unioncamere?', 'Giovanni was listed in the Unioncamere register of innovation managers?'],
+    ['al Comune di Terlizzi Giovanni ha portato a termine progetti digitali finanziati dal PNRR?', 'at the Municipality of Terlizzi, Giovanni delivered digital projects funded by Italy\'s recovery plan?'],
+    ['Giovanni ha coordinato progetti di telemedicina, IoT e cybersecurity?', 'Giovanni has coordinated projects in telemedicine, IoT and cybersecurity?'],
+    ['nell\'anno del Covid Giovanni curava il marketing di aziende del fitness?', 'in the year of Covid Giovanni ran marketing for fitness businesses?'],
+    ['Giovanni ha coordinato gruppi di traduttori sparsi per tutta Italia?', 'Giovanni has coordinated groups of translators spread across Italy?'],
+    ['qualcuno ha definito il modo di fare di Giovanni troppo "inglese"? Dice che alla fine ha sempre funzionato.', 'Giovanni\'s manner has been called too "English"? He says it has always worked out in the end.']
+  ],
 
   progetti: [
     { id: 'dash', nome: ['Dash4Muni', 'Dash4Muni'],

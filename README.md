@@ -29,6 +29,16 @@ Lavoro nell'ICT da oltre quindici anni, tra sviluppo software, gestione di proge
 
 I progetti sui giochi sono amatoriali e non ufficiali.
 
+## Da dove vengo
+
+- **Oggi:** responsabile dei sistemi informativi del Comune di Terlizzi, dal 2025. Mi occupo di infrastruttura, sicurezza e progetti digitali finanziati dal PNRR.
+- **2025:** project manager tecnico in Dyrecta Lab, su telemedicina, IoT e cybersecurity.
+- **2010 - 2024:** in Rhubbit da sviluppatore full stack a project manager. Tra i progetti, il passaggio al cloud di un'azienda di macchine movimento terra e due app per l'arte a Londra, con beacon e realtà aumentata.
+- **2007 - 2014:** sviluppatore Java, C#, VB.NET e C++, tra sistemi transazionali (Poste Italiane, Telecom Italia, Terna) e sicurezza del software bancario.
+- **Studi:** laurea specialistica in Informatica all'Università di Bari, 110/110.
+
+Nel 1999 sono arrivato terzo alle Olimpiadi di informatica di Melfi. Fuori dal lavoro vado in montagna, fotografo e faccio CrossFit. Il [curriculum completo](https://giovannidad.github.io/giovannidad/#cv) è in fondo al gioco, e dopo ogni livello salta fuori una curiosità.
+
 ## Dammi una mano, o un'idea
 
 Apri una issue nel repository che ti interessa: vanno bene segnalazioni, proposte e domande, anche se non scrivi codice. Un'avventura per 4AD o il racconto di come il tuo ente controlla i propri servizi valgono quanto una pull request.
@@ -37,4 +47,4 @@ Per tutto il resto mi trovi su [giovannidaddabbo.com](https://www.giovannidaddab
 
 ---
 
-**In English:** I run IT systems and data protection in the Italian public sector, and I build Android apps and tabletop RPG tools in my spare time. Issues, ideas and pull requests are welcome, in English or Italian. You can also [play my projects as a fantasy platformer](https://giovannidad.github.io/giovannidad/?lang=en).
+**In English:** I run IT systems and data protection in the Italian public sector, and I build Android apps and tabletop RPG tools in my spare time. Issues, ideas and pull requests are welcome, in English or Italian. Here is my [résumé](https://giovannidad.github.io/giovannidad/?lang=en#cv). You can also [play my projects as a fantasy platformer](https://giovannidad.github.io/giovannidad/?lang=en).

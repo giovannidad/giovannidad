@@ -30,6 +30,7 @@ img{image-rendering:pixelated}
 #pannello[hidden]{display:none}.scelte{display:flex;flex-direction:column;gap:9px}.fila{display:flex;flex-wrap:wrap;gap:9px}.fila>*{flex:1 1 auto;justify-content:center}.dom{font-size:27px;line-height:1.1}.dim{color:var(--dim)}
 .dote{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dote li{display:flex;gap:9px;align-items:center;background:#1a1030;padding:8px;font-size:20px;line-height:1.05;overflow-wrap:anywhere}.dote img{width:36px;height:36px;object-fit:contain;flex:none}.dote small{display:block;font-size:18px;color:var(--dim)}
 .eroe{display:flex;gap:14px;align-items:center}.eroe img{width:80px;height:80px;flex:none;background:#1a1030}
+.fumetto{display:flex;gap:16px;align-items:center}.fumetto img{width:44px;height:44px;flex:none}.fumetto p{position:relative;flex:1;background:#fbf0dc;color:#241640;padding:9px 12px;font-size:21px;line-height:1.1}.fumetto p::before{content:"";position:absolute;left:-10px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:0;border-right:10px solid #fbf0dc}.fumetto .oro{color:#a01f3a}
 .versione{color:var(--dim);font-size:18px;text-align:right;margin-top:-4px!important}.oro{font-weight:400;color:var(--gold)}.griglia{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.griglia button{justify-content:center;padding:4px;min-height:44px}.griglia .dr{color:var(--gold)}.griglia button:disabled{opacity:.35;cursor:default}
 @media(min-width:900px){#pannello{left:auto;right:5vw;bottom:auto;top:50%;transform:translateY(-50%);width:44vw}}
 @media(max-width:380px){.dote li{padding:6px;gap:7px;font-size:18px}.dote img{width:30px;height:30px}}
@@ -48,12 +49,12 @@ img{image-rendering:pixelated}
 #progetti{background:#2c1238;padding:40px max(16px,calc((100vw - 1140px)/2)) 48px}#progetti h1{font-size:clamp(40px,7vw,56px);margin-bottom:8px}#progetti>p{max-width:62ch;margin:0 0 16px}#progetti .fila{max-width:640px}#comeinst{margin-top:14px!important}
 #elenco{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 36px;list-style:none;padding:0;margin:22px 0}
 #elenco li{display:flex;gap:14px;padding:16px 0;border-top:3px solid #54306a}#elenco img{width:52px;height:52px;flex:none;background:#1a1030;padding:5px}#elenco b{font-weight:400;font-size:29px;color:var(--gold)}#elenco p{font-size:22px}#elenco em{font-style:normal;color:#8ce0c0;font-size:20px}
-#progetti h2{margin:8px 0 12px}#vocicv{list-style:none;padding:0;margin:0 0 28px;max-width:70ch}#vocicv li{padding:12px 0;border-top:3px solid #54306a}#vocicv b{font-weight:400;font-size:27px;color:var(--gold)}#vocicv span{display:block;color:var(--dim)}footer{padding:18px max(16px,calc((100vw - 1140px)/2)) 30px;font-size:20px;color:var(--dim)}
+#progetti h2{margin:8px 0 12px}#vocicv{list-style:none;padding:0;margin:0 0 28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:0 36px}#cv{scroll-margin-top:16px}#vocicv p{font-size:22px}#vocicv li{padding:12px 0;border-top:3px solid #54306a}#vocicv b{font-weight:400;font-size:27px;color:var(--gold)}#vocicv span{display:block;color:var(--dim)}footer{padding:18px max(16px,calc((100vw - 1140px)/2)) 30px;font-size:20px;color:var(--dim)}
 </style>
 <section id="progetti">
   <h1 data-t="titolo2">Le reliquie di Giovanni</h1>
   <p id="presenta"></p>
-  <div class="fila"><a class="btn primo" href="#gioco" id="torna" data-t="torna">Torna al gioco</a><button type="button" id="installa" data-t="installa" hidden>Installa il gioco</button></div><p id="comeinst" data-t="comeinst" hidden>Per installarlo su iPhone o iPad: apri il menu Condividi di Safari e scegli "Aggiungi alla schermata Home".</p>
+  <div class="fila"><a class="btn primo" href="#gioco" id="torna" data-t="torna">Torna al gioco</a><a class="btn" href="#cv" data-t="cv">Curriculum</a><button type="button" id="installa" data-t="installa" hidden>Installa il gioco</button></div><p id="comeinst" data-t="comeinst" hidden>Per installarlo su iPhone o iPad: apri il menu Condividi di Safari e scegli "Aggiungi alla schermata Home".</p>
   <ul id="elenco"></ul>
   <div id="cv" hidden><h2 data-t="cv">Curriculum</h2><ul id="vocicv"></ul></div>
   <h2 data-t="messaggio">Lascia un messaggio</h2>
@@ -62,10 +63,10 @@ img{image-rendering:pixelated}
 <footer><p><a href="https://github.com/giovannidad">github.com/giovannidad</a>, <a href="https://www.giovannidaddabbo.com">giovannidaddabbo.com</a>. <span data-t="piede"></span></p></footer>
 
 <!-- Numero di versione: cambialo qui, in VERSIONE qui sotto e in sw.js -->
-<script src="contenuti.js?v=1.6.0"></script>
+<script src="contenuti.js?v=1.7.0"></script>
 <script>
 {
-const VERSIONE='1.6.0';
+const VERSIONE='1.7.0';
 const $=s=>document.querySelector(s);
 /* Lingua: scelta salvata, poi ?lang=, poi quella del browser. I testi sono coppie [italiano, inglese]. */
 let lingua;try{lingua=new URLSearchParams(location.search).get('lang')||localStorage.getItem('corsa-lingua')}catch{}
@@ -214,7 +215,7 @@ const regno=(k,v)=>{const q=k+v;if(!sfondi[q]){for(const z in sfondi)if(Object.k
 /* ================= Stato ================= */
 const tela=$('#tela'), g=tela.getContext('2d'), K='corsa-giovanni-2', T=16;
 const TOT=100;
-let P={prof:null,liv:1,max:1,trovati:[],gemme:0}; // profilo e progressi salvati
+let P={prof:null,liv:1,max:1,trovati:[],gemme:0,visti:[]}; // profilo e progressi salvati
 try{const v=JSON.parse(localStorage.getItem(K));if(v?.prof&&CLASSI[v.prof.eroe]&&INC[v.prof.meta])P={...P,...v,trovati:v.trovati.filter(i=>INC[i])}}catch{}
 const salva=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch{}};
 let modo='menu', risposte=[], G=null, vw=300, vh=200, scala=2, gy=140, tempo=0, sosta=0;
@@ -326,7 +327,7 @@ function avanza(d){
    for(const e of G.ent)if(e.t==='palla'&&!e.libera)e.x+=(G.vel-76-24*grado())*d; // si avvicina a velocità costante, anche nelle corse più veloci
    if(B.n>=tot&&!G.ent.some(e=>e.t==='palla'&&!e.libera&&e.x>G.x-14)&&B.t>B.pross-.5){B.vinto=.001;suona('drago');G.lampo=.5;G.scossa=.4}}
   else{B.vinto+=d;B.px+=(20+B.vinto*180)*d;if(B.vinto>2.300)vinto()}}}
-function vinto(){modo='fine';musica(false);suona('vittoria');G.fatto=P.liv;P.gemme+=G.gemme;if(P.liv<TOT)P.liv++;P.max=Math.max(P.max,P.liv);if(G.fatto===TOT)P.finito=true;salva();$('#gioco').classList.remove('corre');pannelloFine()}
+function vinto(){modo='fine';musica(false);suona('vittoria');G.fatto=P.liv;P.gemme+=G.gemme;if(P.liv<TOT)P.liv++;P.max=Math.max(P.max,P.liv);if(G.fatto===TOT)P.finito=true;salva();pesca();$('#gioco').classList.remove('corre');pannelloFine()}
 
 /* ================= Disegno ================= */
 function misura(){const r=$('#gioco').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,3);if(!r.width)return;
@@ -392,6 +393,10 @@ function disegna(){
 function pannello(h,fuoco=true){$('#avviso').style.display='none';const p=$('#pannello');p.hidden=false;p.innerHTML=h;p.scrollTop=0;if(fuoco)(p.querySelector('.primo')||p.querySelector('button')||p).focus({preventScroll:true})}
 function domanda(fuoco){const n=risposte.length,d=n===3?META[risposte[2]]:DOMANDE[n];modo='menu';G=null;guardaData();
  pannello(`${n?`<p class="dim">${L('Domanda','Question')} ${n+1} ${L('di','of')} 4</p>`:`<h2>${L('La corsa di Giovanni',"Giovanni's Run")}</h2><p class="dim">${L('"Quattro domande, viandante. Dalle risposte nascerà chi correrà per te."','"Four questions, traveller. Your answers will shape the one who runs for you."')}</p>${festa?`<p class="oro">${T_(festa.augurio)}</p>`:''}`}<p class="dom">${T_(d.q)}</p><div class="scelte">${d.r.map(([t],i)=>`<button type="button" data-r="${i}">${T_(t)}</button>`).join('')}</div>${n?`<div class="fila"><button type="button" data-a="indietro">${L('Torna alla domanda prima','Back to the previous question')}</button></div>`:targa()}`,fuoco)}
+/* Curiosità dopo ogni livello: a caso, senza ripetersi finché non sono uscite tutte */
+let detto=null;function pesca(){const q=CONTENUTI.curiosita||[];if(!q.length)return detto=null;let liberi=q.map((_,i)=>i).filter(i=>!P.visti.includes(i));
+ if(!liberi.length){liberi=q.map((_,i)=>i).filter(i=>i!==detto);P.visti=[]}detto=liberi[Math.random()*liberi.length|0];P.visti.push(detto);salva()}
+const fumetto=()=>detto===null||!CONTENUTI.curiosita?.[detto]?'':`<div class="fumetto"><img src="${url(compagni[P.prof.comp])}" alt=""><p><span class="oro">${L('Lo sapevi che','Did you know that')}</span> ${T_(CONTENUTI.curiosita[detto])}</p></div>`;
 const targa=()=>`<p class="versione">${L('Versione','Version')} ${VERSIONE}</p>`;
 const tastoLivelli=()=>P.max>1?`<button type="button" data-a="livelli">${L('Scegli il livello','Choose a level')}</button>`:'';
 function profilo(){guardaData();const p=P.prof,D=DONI[p.dono];modo='menu';G=null;
@@ -402,8 +407,8 @@ function profilo(){guardaData();const p=P.prof,D=DONI[p.dono];modo='menu';G=null
  <div class="fila"><button type="button" class="primo" data-a="corri">${P.liv>1?L('Gioca il livello ','Play level ')+P.liv:L('Corri','Run')}</button>${tastoLivelli()}<button type="button" data-a="rifai">${L('Rispondi di nuovo','Answer again')}</button></div>${targa()}`)}
 const scelta=(si)=>`<p class="dom">${L('Vuoi continuare a giocare o vedere i progetti?','Keep playing, or see the projects?')}</p><div class="scelte">${si}<button type="button" class="primo" data-a="progetti">${L('Vedi i progetti','See the projects')}</button>${tastoLivelli()}</div>`;
 function pannelloFine(){elenco();const n=P.trovati.length,tot=Object.keys(INC).length,i=INC[G.rel[0]];
- if(G.fatto===TOT)return pannello(`<h2>${L('Hai superato tutti i 100 livelli','You beat all 100 levels')}</h2><p>${L(`Il Drago d'Oro si è arreso. ${T_(CLASSI[P.prof.eroe].n)} può riposare, con ${P.gemme} gemme nella sacca.`,`The Golden Dragon has yielded. ${T_(CLASSI[P.prof.eroe].n)} may rest, with ${P.gemme} gems in the bag.`)}</p>${scelta(`<button type="button" data-a="corri">${L('Rigioca il livello 100','Replay level 100')}</button>`)}`);
- pannello(`<h2>${L(`Livello ${G.fatto} superato`,`Level ${G.fatto} complete`)}</h2><p>${G.drago?L('Il drago è fuggito. ','The dragon has fled. '):''}${L('Hai trovato','You found')} <b class="oro">${T_(i.nome)}</b>. ${T_(i.breve)}.</p><p class="dim">${L(`Reliquie ${n} su ${tot}, gemme`,`Relics ${n} of ${tot}, gems`)} ${G.gemme}. ${P.liv%5===1?L('Si apre un nuovo regno: ','A new realm opens: ')+nomeRegno()+'.':conDrago()?L('Al prossimo livello ti aspetta un drago.','A dragon waits in the next level.'):''}</p>${scelta(`<button type="button" data-a="corri">${L('Continua: livello','Continue: level')} ${P.liv}</button>`)}`)}
+ if(G.fatto===TOT)return pannello(`<h2>${L('Hai superato tutti i 100 livelli','You beat all 100 levels')}</h2><p>${L(`Il Drago d'Oro si è arreso. ${T_(CLASSI[P.prof.eroe].n)} può riposare, con ${P.gemme} gemme nella sacca.`,`The Golden Dragon has yielded. ${T_(CLASSI[P.prof.eroe].n)} may rest, with ${P.gemme} gems in the bag.`)}</p>${fumetto()}${scelta(`<button type="button" data-a="corri">${L('Rigioca il livello 100','Replay level 100')}</button>`)}`);
+ pannello(`<h2>${L(`Livello ${G.fatto} superato`,`Level ${G.fatto} complete`)}</h2><p>${G.drago?L('Il drago è fuggito. ','The dragon has fled. '):''}${L('Hai trovato','You found')} <b class="oro">${T_(i.nome)}</b>. ${T_(i.breve)}.</p><p class="dim">${L(`Reliquie ${n} su ${tot}, gemme`,`Relics ${n} of ${tot}, gems`)} ${G.gemme}. ${P.liv%5===1?L('Si apre un nuovo regno: ','A new realm opens: ')+nomeRegno()+'.':conDrago()?L('Al prossimo livello ti aspetta un drago.','A dragon waits in the next level.'):''}</p>${fumetto()}${scelta(`<button type="button" data-a="corri">${L('Continua: livello','Continue: level')} ${P.liv}</button>`)}`)}
 function pannelloCaduto(){elenco();const q=G.presi.length&&T_(INC[G.presi[0]].nome);pannello(`<h2>${L('Sei caduto al livello','You fell at level')} ${P.liv}</h2><p>${q?L(`Conservi ${q}, e puoi ripartire da lì.`,`You keep ${q}, and can restart from there.`):L('La strada è ancora lì.','The road is still there.')}</p>${scelta(`<button type="button" data-a="riprendi">${q?L('Continua dalla reliquia','Continue from the relic'):L('Riprova il livello','Try the level again')}</button>`)}`)}
 function pannelloLivelli(){modo=modo==='pausa'?'pausa':'menu';if(modo==='menu')G=null;const l=L('Livello','Level');pannello(`<h2>${L('Scegli il livello','Choose a level')}</h2><p class="dim">${L(`Hai raggiunto il livello ${P.max}. Ogni cinque livelli c'è un drago e poi cambia il regno.`,`You have reached level ${P.max}. Every fifth level has a dragon, then the realm changes.`)}</p><div class="griglia">${Array.from({length:TOT},(_,i)=>`<button type="button" data-l="${i+1}" ${i+1>P.max?'disabled':''} class="${i+1===P.liv?'primo':''} ${(i+1)%5?'':'dr'}" aria-label="${l} ${i+1}${(i+1)%5?'':L(', drago',', dragon')}">${i+1}</button>`).join('')}</div>`)}
 function riprendi(){G.ent=G.ent.filter(e=>e.t!=='palla');Object.assign(G,{x:G.boss?G.fine-60:G.check,y:0,vy:0,cuori:G.maxC,inv:2,terra:true,salti:0,boss:null,comp:[],scossa:0});G.y=suolo(G.x)||0;modo='corsa';$('#pannello').hidden=true;$('#gioco').classList.add('corre');tela.focus({preventScroll:true})}
@@ -414,7 +419,7 @@ function elenco(){const mie=P.prof?[...new Set([P.prof.meta,...CLASSI[P.prof.ero
  const inv=CONTENUTI.progetti.filter(p=>p.invito),m=P.prof&&[P.prof.meta,...CLASSI[P.prof.eroe].r].find(i=>INC[i].invito);
  $('#inviti').innerHTML=[...inv].sort((a,b)=>(b.id===m)-(a.id===m)).map(p=>`<a class="btn ${p.id===m?'primo':''}" href="${GH+p.invito[1]}/issues/new?title=${encodeURIComponent(T_(p.invito[2]))}" target="_blank" rel="noopener">${T_(p.invito[0])}</a>`).join('');
  $('#presenta').textContent=T_(CONTENUTI.presentazione);
- const cv=CONTENUTI.cv||[];$('#cv').hidden=!cv.length;$('#vocicv').innerHTML=cv.map(v=>`<li><b>${T_(v.titolo)}</b><span>${T_(v.dove)}, ${v.periodo}</span><p>${T_(v.testo)}</p></li>`).join('')}
+ const cv=CONTENUTI.cv||[];$('#cv').hidden=!cv.length;$('#vocicv').innerHTML=cv.map(v=>`<li><b>${T_(v.titolo)}</b><span>${[T_(v.dove),Array.isArray(v.periodo)?T_(v.periodo):v.periodo].filter(Boolean).join(', ')}</span><p>${T_(v.testo)}</p></li>`).join('')}
 /* Testi fissi della pagina */
 const FISSI={pausa:['Pausa','Pause'],progetti:['Progetti','Projects'],titolo2:['Le reliquie di Giovanni',"Giovanni's relics"],torna:['Torna al gioco','Back to the game'],installa:['Installa il gioco','Install the game'],comeinst:['Per installarlo su iPhone o iPad: apri il menu Condividi di Safari e scegli "Aggiungi alla schermata Home".','To install it on iPhone or iPad: open the Share menu in Safari and choose "Add to Home Screen".'],cv:['Curriculum','Résumé'],messaggio:['Lascia un messaggio','Leave a message'],
  piede:['I progetti sui giochi sono amatoriali e non ufficiali. Le risposte e i progressi restano in questo browser. Carattere: Jersey 15, licenza SIL OFL 1.1.','The game-related projects are unofficial fan work. Your answers and progress stay in this browser. Typeface: Jersey 15, SIL OFL 1.1 licence.']};
@@ -506,6 +511,7 @@ function ciclo(t){requestAnimationFrame(ciclo);const d=Math.min(.05,(t-prec)/100
 g.imageSmoothingEnabled=false;misura();traduci();
 if(P.prof)profilo();else domanda(false);
 requestAnimationFrame(ciclo);
+if(location.hash==='#cv')$('#cv').scrollIntoView(); // link diretto al curriculum
 }
 </script>
 </body>
